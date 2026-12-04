@@ -1,0 +1,109 @@
+{
+  "Metadata": {
+    "title": "{brand}. — I tuoi eventi. Le tue regole. La tua tecnologia.",
+    "description": "Un'unica potente piattaforma per siti di eventi, prenotazioni e biglietteria. Pensata per dare alla tua attività più libertà e controllo."
+  },
+  "Navigation": {
+    "skipToContent": "Vai al contenuto",
+    "homeLabel": "{brand} — home",
+    "languageLabel": "Scegli la lingua",
+    "languages": {
+      "en": "English",
+      "it": "Italiano",
+      "nl": "Nederlands"
+    },
+    "menuOpen": "Apri il menu",
+    "menuClose": "Chiudi il menu",
+    "menuTitle": "Menu",
+    "menuNote": "Pagine in lavorazione — presto disponibili.",
+    "menuItems": {
+      "widget": "Widget Edition",
+      "website": "Website Edition",
+      "bundle": "Website + Widget Edition",
+      "contact": "Contatti"
+    }
+  },
+  "Hero": {
+    "headline": {
+      "line1": "I TUOI EVENTI.",
+      "line2": "LE TUE REGOLE.",
+      "line3": "LA TUA TECNOLOGIA."
+    },
+    "supporting": "Un'unica potente piattaforma per siti di eventi, prenotazioni e biglietteria. Pensata per dare alla tua attività più libertà e controllo.",
+    "scroll": "SCORRI PER SCOPRIRE",
+    "final": {
+      "line1": "EVENTI DIVERSI.",
+      "line2": "ATTIVITÀ DIVERSE.",
+      "line3": "UN'UNICA PIATTAFORMA."
+    },
+    "sceneLabel": "Animazione 3D illustrativa: un poster di un evento diventa un biglietto, un braccialetto d'accesso, delle cuffie, il tavolo di una location per matrimoni, un calendario delle prenotazioni e infine un'unica dashboard di gestione.",
+    "progressLabel": "Avanzamento del racconto",
+    "illustrative": "Immagine illustrativa — non è uno screenshot del prodotto",
+    "stages": {
+      "poster": {
+        "title": "Il Poster",
+        "text": "Concerti, festival, spettacoli ed eventi dal vivo."
+      },
+      "ticket": {
+        "title": "Il Biglietto",
+        "text": "Vendita dei biglietti e accesso."
+      },
+      "pass": {
+        "title": "Il Pass",
+        "text": "Festival, club, vita notturna e accessi."
+      },
+      "headphones": {
+        "title": "Il Suono",
+        "text": "Musica, concerti e intrattenimento dal vivo."
+      },
+      "venue": {
+        "title": "La Location",
+        "text": "Matrimoni, eventi privati, catering e spazi per eventi."
+      },
+      "booking": {
+        "title": "La Prenotazione",
+        "text": "Date, fasce orarie e prenotazioni."
+      },
+      "system": {
+        "title": "Un Unico Sistema",
+        "text": "Prenotazioni, biglietti ed eventi — insieme."
+      }
+    }
+  },
+  "Universe": {
+    "eyebrow": "L'universo degli eventi",
+    "headline": {
+      "line1": [
+        "OGNI EVENTO",
+        "HA UNA STORIA."
+      ],
+      "line2": [
+        "NOI LE RENDIAMO",
+        "POSSIBILI TUTTE."
+      ]
+    },
+    "subtitle": "Un'unica piattaforma. Attività diverse. Possibilità infinite.",
+    "sceneLabel": "Installazione 3D illustrativa: un'unica scultura circolare con quattro terrazze — una location per matrimoni con tavolo allestito e arco floreale, un palco per concerti con luci e un biglietto sospeso, il dancefloor di un club con consolle DJ, laser e braccialetto, e il padiglione di un'agenzia con pannelli espositivi, catering e un'installazione sospesa — tutte collegate dalla luce a un nucleo centrale che rappresenta la piattaforma.",
+    "illustrative": "Immagine illustrativa — non è uno screenshot del prodotto",
+    "sectorsLabel": "Settori degli eventi",
+    "showSector": "Mostra {name} nell'installazione 3D",
+    "sectors": {
+      "weddings": {
+        "name": "Matrimoni & Location",
+        "text": "Location, ricevimenti, eventi privati e catering."
+      },
+      "concerts": {
+        "name": "Concerti & Festival",
+        "text": "Palchi, spettacoli, biglietti e accessi."
+      },
+      "clubs": {
+        "name": "Club & Vita notturna",
+        "text": "Dancefloor, braccialetti e ingressi."
+      },
+      "agencies": {
+        "name": "Agenzie & Esperienze",
+        "text": "Eventi aziendali, installazioni ed esperienze gastronomiche."
+      }
+    }
+  }
+}

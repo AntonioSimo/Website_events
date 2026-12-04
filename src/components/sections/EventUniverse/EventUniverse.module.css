@@ -1,0 +1,333 @@
+/*
+ * SECTION 02 — THE EVENT UNIVERSE
+ *
+ *  PORTRAIT (phones, iPad portrait):  eyebrow · 4-line headline · subtitle
+ *                                     · installation · 2×2 sector list
+ *  LANDSCAPE (≥ 23:20):               eyebrow · 2-line monumental headline +
+ *                                     subtitle (asymmetric) · wide installation
+ *                                     rising behind the headline · sector labels
+ *                                     anchored to their worlds in 3D
+ *
+ * The canvas covers the whole section behind the text; `.stage` tells the
+ * scene where to draw the sculpture.
+ */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  background: var(--brand-ivory);
+  padding: clamp(3.5rem, 9svh, 8rem) calc(var(--gutter) + var(--safe-right)) clamp(2.5rem, 7svh, 6rem)
+    calc(var(--gutter) + var(--safe-left));
+  overflow: clip;
+
+  --u-em: 0.615;
+  --u-col: calc(100vw - 2 * var(--gutter) - var(--safe-left) - var(--safe-right));
+  /* Portrait: each segment ("EVERY EVENT" / "HAS A STORY.") gets its own line. */
+  --u-size: min(calc(var(--u-col) / (var(--u-seg-chars) * var(--u-em))), 8.2svh, 6.4rem);
+}
+
+/* Continuity with the hero: the same warm sand light carries on. */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(70% 40% at 50% 0%, color-mix(in oklab, var(--brand-sand) 30%, transparent), transparent 70%),
+    radial-gradient(55% 45% at 50% 72%, color-mix(in oklab, var(--brand-sand) 42%, transparent), transparent 72%);
+  pointer-events: none;
+}
+
+.canvasLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 1000ms var(--ease-brand);
+}
+
+.canvasLayer[data-ready="true"] {
+  opacity: 1;
+}
+
+.intro {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(0.9rem, 2.4svh, 1.75rem);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: clamp(0.72rem, 0.6rem + 0.3vw, 1.05rem);
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--brand-prussian);
+}
+
+.eyebrowIndex {
+  color: var(--brand-coral);
+}
+
+.eyebrowRule {
+  width: clamp(1.5rem, 4vw, 3.5rem);
+  height: 1.5px;
+  background: var(--brand-coral);
+}
+
+.headline {
+  margin: 0;
+  font-size: var(--u-size);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.hLine {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.14em;
+}
+
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.04em 0.08em 0.07em 0;
+  margin: -0.04em 0 -0.07em 0;
+}
+
+/* Segments wrap as whole units — never mid-phrase. */
+.seg {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 26ch;
+  font-size: clamp(1rem, 0.86rem + 0.6vw, 1.45rem);
+  line-height: 1.4;
+  color: var(--brand-prussian);
+  text-wrap: balance;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  height: min(80vw, 56svh);
+  margin-top: clamp(0.25rem, 1svh, 1rem);
+}
+
+/* ── Sector list (portrait + fallback): 2×2 editorial index ── */
+
+.sectors {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1.5px solid var(--brand-line);
+}
+
+.sector {
+  border-bottom: 1.5px solid var(--brand-line);
+}
+
+.sector:nth-child(odd) {
+  border-right: 1.5px solid var(--brand-line);
+}
+
+.sectorButton {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.3rem;
+  width: 100%;
+  min-height: 44px;
+  padding: clamp(0.9rem, 2.4vw, 1.4rem) clamp(0.6rem, 2vw, 1.25rem);
+  cursor: pointer;
+  color: var(--brand-prussian);
+  transition: background-color 400ms var(--ease-brand);
+}
+
+.sectorButton:focus-visible {
+  outline: 2px solid var(--brand-coral);
+  outline-offset: -4px;
+}
+
+.sectorButton[data-static="true"] {
+  cursor: default;
+}
+
+.sectorIndex {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--brand-coral);
+}
+
+.sectorName {
+  font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.2rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.sectorText {
+  font-size: clamp(0.82rem, 0.76rem + 0.25vw, 0.95rem);
+  line-height: 1.4;
+  color: var(--brand-text-muted);
+}
+
+@media (hover: hover) {
+  .sectorButton:not([data-static="true"]):hover {
+    background: color-mix(in oklab, var(--brand-sand) 28%, transparent);
+  }
+}
+
+/* ── LANDSCAPE ── */
+
+@media (min-aspect-ratio: 23/20) {
+  .section {
+    min-height: 100svh;
+    padding-top: clamp(3rem, 10svh, 9rem);
+    padding-bottom: clamp(1rem, 4svh, 3rem);
+    /* One monumental line per sentence. */
+    --u-size: min(calc(var(--u-col) * 0.94 / (var(--u-line-chars) * var(--u-em))), 13svh, 9.75rem);
+  }
+
+  .intro {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "eyebrow eyebrow"
+      "headline headline"
+      ". subtitle";
+    row-gap: clamp(0.75rem, 2.2svh, 1.6rem);
+  }
+
+  .eyebrow {
+    grid-area: eyebrow;
+  }
+
+  .headline {
+    grid-area: headline;
+  }
+
+  .subtitle {
+    grid-area: subtitle;
+    max-width: 24ch;
+    text-align: right;
+    font-size: clamp(0.95rem, 0.4rem + 0.95vw, 1.9rem);
+  }
+
+  .stage {
+    height: clamp(22rem, 90svh, 72rem);
+    /* The sculpture rises slightly into the subtitle's space (canvas stays behind the text). */
+    margin-top: calc(-1 * clamp(1rem, 5svh, 4rem));
+  }
+
+  /* Labels float next to their worlds once the 3D is live. */
+  .sectors[data-anchored="true"] {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border: 0;
+    pointer-events: none;
+  }
+
+  .sectors[data-anchored="true"] .sector {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border: 0;
+    pointer-events: auto;
+    will-change: transform, opacity;
+  }
+
+  .sectors[data-anchored="true"] .sectorButton {
+    position: relative;
+    width: max-content;
+    max-width: 15rem;
+    min-height: 0;
+    padding: 0.55rem 0.85rem 0.6rem;
+    gap: 0.15rem;
+    transform: translate(-50%, calc(-100% - 2.4rem));
+    background: color-mix(in oklab, var(--brand-ivory) 86%, transparent);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid color-mix(in oklab, var(--brand-prussian) 14%, transparent);
+    transition:
+      border-color 400ms var(--ease-brand),
+      background-color 400ms var(--ease-brand);
+  }
+
+  /* Leader line + anchor dot. */
+  .sectors[data-anchored="true"] .sectorButton::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1.5px;
+    height: 2.4rem;
+    background: linear-gradient(var(--brand-prussian), color-mix(in oklab, var(--brand-prussian) 20%, transparent));
+  }
+
+  .sectors[data-anchored="true"] .sectorButton::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 4px);
+    top: calc(100% + 2.4rem - 4px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--brand-coral);
+  }
+
+  .sectors[data-anchored="true"] .sectorButton:hover,
+  .sectors[data-anchored="true"] .sectorButton:focus-visible {
+    border-color: var(--brand-coral);
+    background: var(--brand-ivory);
+  }
+
+  .sectors[data-anchored="true"] .sectorName {
+    font-size: clamp(0.78rem, 0.55rem + 0.45vw, 1.05rem);
+  }
+
+  .sectors[data-anchored="true"] .sectorText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Non-anchored landscape (fallback): a single row. */
+  .sectors:not([data-anchored="true"]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sectors:not([data-anchored="true"]) .sector {
+    border-right: 1.5px solid var(--brand-line);
+  }
+
+  .sectors:not([data-anchored="true"]) .sector:last-child {
+    border-right: 0;
+  }
+}
+
+@media (min-aspect-ratio: 23/20) and (max-height: 520px) {
+  .stage {
+    height: 82svh;
+    margin-top: -2rem;
+  }
+}

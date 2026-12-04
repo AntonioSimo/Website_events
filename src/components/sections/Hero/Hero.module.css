@@ -1,0 +1,208 @@
+/*
+ * HERO LAYOUT — art direction by available space, not by device name.
+ *
+ *  ┌ STACKED (portrait: phones, iPad portrait, narrow windows) ┐
+ *  │ headline · copy · 3D visual · scroll cue                 │
+ *  └──────────────────────────────────────────────────────────┘
+ *  ┌ SPLIT (landscape ≥ 23:20: laptops, desktops, iPad landscape, phones landscape) ┐
+ *  │ headline + copy on the left · 3D visual on the right · cue bottom-left         │
+ *  └────────────────────────────────────────────────────────────────────────────────┘
+ *
+ * The 3D canvas covers the whole frame (behind the text); the `.slot`
+ * element tells the scene where and how large the story should be drawn.
+ */
+
+.section {
+  position: relative;
+  /* One screen tall: the 3D story runs on its own clock, scrolling simply
+     moves on to the next section (no pinning, no scroll-driven length). */
+  height: 100svh;
+  background: var(--brand-ivory);
+}
+
+.frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Soft warm light pooling behind the 3D — palette tints only, no new hues. */
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 55% at var(--glow-x, 50%) var(--glow-y, 68%), color-mix(in oklab, var(--brand-sand) 38%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 88% 12%, color-mix(in oklab, var(--brand-coral) 7%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.canvasLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-brand);
+}
+
+.canvasLayer[data-ready="true"] {
+  opacity: 1;
+}
+
+.grid {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "headline"
+    "copy"
+    "visual"
+    "cue";
+  row-gap: clamp(0.9rem, 2.4svh, 2rem);
+  padding-top: calc(var(--safe-top) + var(--header-h) + clamp(0.5rem, 3.5svh, 3rem));
+  padding-right: calc(var(--gutter) + var(--safe-right));
+  padding-bottom: calc(var(--safe-bottom) + clamp(1.1rem, 3.6svh, 3rem));
+  padding-left: calc(var(--gutter) + var(--safe-left));
+
+  /* Headline sizing: fit the longest line to the column, cap by height. */
+  --hl-em: 0.615; /* average advance per uppercase glyph (em), measured: ~0.61 */
+  --hl-col: calc(100vw - 2 * var(--gutter) - var(--safe-left) - var(--safe-right));
+  --hl-size: min(calc(var(--hl-col) / (var(--hl-chars) * var(--hl-em))), 7.2svh, 6.75rem);
+  --copy-size: clamp(0.98rem, 0.86rem + 0.55vw, 1.3rem);
+  --glow-x: 50%;
+  --glow-y: 72%;
+}
+
+@media (min-aspect-ratio: 23/20) {
+  .grid {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.9fr) auto auto minmax(0, 1.1fr) auto;
+    grid-template-areas:
+      ". visual"
+      "headline visual"
+      "copy visual"
+      ". visual"
+      "cue visual";
+    column-gap: clamp(1rem, 2vw, 3rem);
+    row-gap: clamp(0.75rem, 3.2svh, 2.6rem);
+    padding-top: calc(var(--safe-top) + var(--header-h));
+    --hl-col: calc(55vw - var(--gutter) - var(--safe-left));
+    --hl-size: min(calc(var(--hl-col) / (var(--hl-chars) * var(--hl-em))), 11.2svh, 9.5rem);
+    --copy-size: clamp(0.9rem, 0.35rem + 1.05vw, 2.15rem);
+    --glow-x: 74%;
+    --glow-y: 55%;
+  }
+}
+
+/* Short landscape screens (phones held sideways): tighten everything. */
+@media (min-aspect-ratio: 23/20) and (max-height: 520px) {
+  .grid {
+    row-gap: 0.6rem;
+    --copy-size: clamp(0.8rem, 3.1svh, 0.95rem);
+  }
+}
+
+/* ── Headline ── */
+
+.headlineArea {
+  grid-area: headline;
+  display: grid;
+  align-self: end;
+}
+
+.headlineArea > * {
+  grid-area: 1 / 1;
+}
+
+.headline {
+  margin: 0;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  font-size: var(--hl-size);
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* ── Copy ── */
+
+.copyArea {
+  grid-area: copy;
+  display: grid;
+  align-items: start;
+}
+
+.copyArea > * {
+  grid-area: 1 / 1;
+}
+
+.copy {
+  margin: 0;
+  max-width: 33ch;
+  font-size: var(--copy-size);
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--brand-prussian);
+  text-wrap: pretty;
+}
+
+
+/* ── Visual slot ── */
+
+.slot {
+  grid-area: visual;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* ── Scroll cue ── */
+
+.cueArea {
+  grid-area: cue;
+  display: grid;
+  align-items: end;
+}
+
+.cueArea > * {
+  grid-area: 1 / 1;
+}
+
+.cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  width: max-content;
+  font-size: clamp(0.72rem, 0.6rem + 0.3vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: var(--brand-prussian);
+}
+
+.cueArrow {
+  width: 14px;
+  height: 48px;
+  flex: none;
+  animation: cueNudge 2.4s var(--ease-brand) infinite;
+}
+
+@keyframes cueNudge {
+  0%,
+  100% {
+    transform: translateY(-3px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+

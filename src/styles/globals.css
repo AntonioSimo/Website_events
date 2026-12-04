@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+/*
+ * Palette values come from src/lib/tokens.ts and are injected on <html> as
+ * --brand-* custom properties. Tailwind utilities (bg-ivory, text-prussian…)
+ * reference them here — do not hardcode hex values in components.
+ */
+@theme inline {
+  --color-ivory: var(--brand-ivory);
+  --color-sand: var(--brand-sand);
+  --color-prussian: var(--brand-prussian);
+  --color-coral: var(--brand-coral);
+  --color-muted: var(--brand-text-muted);
+  --color-line: var(--brand-line);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), "Arial Narrow", Impact, sans-serif;
+
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  /* Fluid page gutter shared by header and hero. */
+  --gutter: clamp(1.25rem, 4.2vw, 4.25rem);
+  --header-h: clamp(4rem, 3.2rem + 2vw, 5.75rem);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  color-scheme: light;
+}
+
+html {
+  background: var(--brand-ivory);
+  color: var(--brand-prussian);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  background: var(--brand-ivory);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* clip (not hidden) keeps position: sticky working */
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--brand-coral);
+  color: var(--brand-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-coral);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

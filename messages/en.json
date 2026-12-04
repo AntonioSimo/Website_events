@@ -1,0 +1,109 @@
+{
+  "Metadata": {
+    "title": "{brand}. — Your events. Your rules. Your technology.",
+    "description": "One powerful platform for event websites, bookings and ticketing. Built to give your business more freedom and control."
+  },
+  "Navigation": {
+    "skipToContent": "Skip to content",
+    "homeLabel": "{brand} — home",
+    "languageLabel": "Choose language",
+    "languages": {
+      "en": "English",
+      "it": "Italiano",
+      "nl": "Nederlands"
+    },
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu",
+    "menuTitle": "Menu",
+    "menuNote": "Pages in progress — coming soon.",
+    "menuItems": {
+      "widget": "Widget Edition",
+      "website": "Website Edition",
+      "bundle": "Website + Widget Edition",
+      "contact": "Contact"
+    }
+  },
+  "Hero": {
+    "headline": {
+      "line1": "YOUR EVENTS.",
+      "line2": "YOUR RULES.",
+      "line3": "YOUR TECHNOLOGY."
+    },
+    "supporting": "One powerful platform for event websites, bookings and ticketing. Built to give your business more freedom and control.",
+    "scroll": "SCROLL TO EXPLORE",
+    "final": {
+      "line1": "DIFFERENT EVENTS.",
+      "line2": "DIFFERENT BUSINESSES.",
+      "line3": "ONE POWERFUL PLATFORM."
+    },
+    "sceneLabel": "Illustrative 3D animation: an event poster becomes a ticket, a wristband pass, headphones, a wedding venue table, a booking calendar and finally one integrated management dashboard.",
+    "progressLabel": "Story progress",
+    "illustrative": "Illustrative visual — not a product screenshot",
+    "stages": {
+      "poster": {
+        "title": "The Poster",
+        "text": "Concerts, festivals, shows and live events."
+      },
+      "ticket": {
+        "title": "The Ticket",
+        "text": "Ticket sales and admission."
+      },
+      "pass": {
+        "title": "The Pass",
+        "text": "Festivals, clubs, nightlife and access."
+      },
+      "headphones": {
+        "title": "The Sound",
+        "text": "Music, concerts and live entertainment."
+      },
+      "venue": {
+        "title": "The Venue",
+        "text": "Weddings, private events, catering and event spaces."
+      },
+      "booking": {
+        "title": "The Booking",
+        "text": "Dates, time slots and reservations."
+      },
+      "system": {
+        "title": "One Integrated System",
+        "text": "Bookings, tickets and events — together."
+      }
+    }
+  },
+  "Universe": {
+    "eyebrow": "The Event Universe",
+    "headline": {
+      "line1": [
+        "EVERY EVENT",
+        "HAS A STORY."
+      ],
+      "line2": [
+        "WE POWER",
+        "THEM ALL."
+      ]
+    },
+    "subtitle": "One platform. Different businesses. Endless possibilities.",
+    "sceneLabel": "Illustrative 3D installation: one circular sculpture with four terraces — a wedding venue with a dressed table and floral arch, a concert stage with lights and a floating ticket, a nightclub dancefloor with a DJ booth, lasers and a wristband, and an agency pavilion with exhibition panels, catering and a suspended installation — all connected by light to a central core representing the platform.",
+    "illustrative": "Illustrative visual — not a product screenshot",
+    "sectorsLabel": "Event industries",
+    "showSector": "Show {name} in the 3D installation",
+    "sectors": {
+      "weddings": {
+        "name": "Weddings & Venues",
+        "text": "Venues, receptions, private events and catering."
+      },
+      "concerts": {
+        "name": "Concerts & Festivals",
+        "text": "Stages, shows, tickets and access."
+      },
+      "clubs": {
+        "name": "Clubs & Nightlife",
+        "text": "Dancefloors, wristbands and guest entry."
+      },
+      "agencies": {
+        "name": "Agencies & Experiences",
+        "text": "Corporate events, installations and food experiences."
+      }
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "Metadata": {
+    "title": "{brand}. — Jouw evenementen. Jouw regels. Jouw technologie.",
+    "description": "Eén krachtig platform voor evenementenwebsites, reserveringen en ticketing. Gebouwd om je bedrijf meer vrijheid en controle te geven."
+  },
+  "Navigation": {
+    "skipToContent": "Naar de inhoud",
+    "homeLabel": "{brand} — home",
+    "languageLabel": "Kies taal",
+    "languages": {
+      "en": "English",
+      "it": "Italiano",
+      "nl": "Nederlands"
+    },
+    "menuOpen": "Menu openen",
+    "menuClose": "Menu sluiten",
+    "menuTitle": "Menu",
+    "menuNote": "Pagina's in ontwikkeling — binnenkort beschikbaar.",
+    "menuItems": {
+      "widget": "Widget Edition",
+      "website": "Website Edition",
+      "bundle": "Website + Widget Edition",
+      "contact": "Contact"
+    }
+  },
+  "Hero": {
+    "headline": {
+      "line1": "JOUW EVENEMENTEN.",
+      "line2": "JOUW REGELS.",
+      "line3": "JOUW TECHNOLOGIE."
+    },
+    "supporting": "Eén krachtig platform voor evenementenwebsites, reserveringen en ticketing. Gebouwd om je bedrijf meer vrijheid en controle te geven.",
+    "scroll": "SCROLL OM TE ONTDEKKEN",
+    "final": {
+      "line1": "ANDERE EVENEMENTEN.",
+      "line2": "ANDERE BEDRIJVEN.",
+      "line3": "ÉÉN KRACHTIG PLATFORM."
+    },
+    "sceneLabel": "Illustratieve 3D-animatie: een evenementenposter wordt een ticket, een polsbandje, een koptelefoon, een tafel in een trouwlocatie, een reserveringskalender en uiteindelijk één geïntegreerd beheerdashboard.",
+    "progressLabel": "Voortgang van het verhaal",
+    "illustrative": "Illustratief beeld — geen screenshot van het product",
+    "stages": {
+      "poster": {
+        "title": "De Poster",
+        "text": "Concerten, festivals, shows en live-evenementen."
+      },
+      "ticket": {
+        "title": "Het Ticket",
+        "text": "Ticketverkoop en toegang."
+      },
+      "pass": {
+        "title": "De Pass",
+        "text": "Festivals, clubs, nachtleven en toegang."
+      },
+      "headphones": {
+        "title": "Het Geluid",
+        "text": "Muziek, concerten en live-entertainment."
+      },
+      "venue": {
+        "title": "De Locatie",
+        "text": "Bruiloften, privé-evenementen, catering en evenementenlocaties."
+      },
+      "booking": {
+        "title": "De Reservering",
+        "text": "Data, tijdsloten en reserveringen."
+      },
+      "system": {
+        "title": "Eén Geïntegreerd Systeem",
+        "text": "Reserveringen, tickets en evenementen — samen."
+      }
+    }
+  },
+  "Universe": {
+    "eyebrow": "Het evenementenuniversum",
+    "headline": {
+      "line1": [
+        "ELK EVENEMENT",
+        "HEEFT EEN VERHAAL."
+      ],
+      "line2": [
+        "WIJ GEVEN ZE",
+        "ALLEMAAL KRACHT."
+      ]
+    },
+    "subtitle": "Eén platform. Verschillende bedrijven. Eindeloze mogelijkheden.",
+    "sceneLabel": "Illustratieve 3D-installatie: één ronde sculptuur met vier terrassen — een trouwlocatie met gedekte tafel en bloemenboog, een concertpodium met licht en een zwevend ticket, een clubdansvloer met DJ-booth, lasers en polsbandje, en een paviljoen van een bureau met expositiepanelen, catering en een zwevende installatie — allemaal met licht verbonden aan een centrale kern die het platform voorstelt.",
+    "illustrative": "Illustratief beeld — geen screenshot van het product",
+    "sectorsLabel": "Evenementensectoren",
+    "showSector": "Toon {name} in de 3D-installatie",
+    "sectors": {
+      "weddings": {
+        "name": "Bruiloften & Locaties",
+        "text": "Locaties, recepties, privé-evenementen en catering."
+      },
+      "concerts": {
+        "name": "Concerten & Festivals",
+        "text": "Podia, shows, tickets en toegang."
+      },
+      "clubs": {
+        "name": "Clubs & Nachtleven",
+        "text": "Dansvloeren, polsbandjes en gastentoegang."
+      },
+      "agencies": {
+        "name": "Bureaus & Belevingen",
+        "text": "Bedrijfsevenementen, installaties en food-beleving."
+      }
+    }
+  }
+}
