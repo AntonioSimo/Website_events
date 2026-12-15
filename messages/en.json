@@ -83,27 +83,47 @@
       ]
     },
     "subtitle": "One platform. Different businesses. Endless possibilities.",
-    "sceneLabel": "Illustrative 3D installation: one circular sculpture with four terraces — a wedding venue with a dressed table and floral arch, a concert stage with lights and a floating ticket, a nightclub dancefloor with a DJ booth, lasers and a wristband, and an agency pavilion with exhibition panels, catering and a suspended installation — all connected by light to a central core representing the platform.",
+    "sceneLabel": "Illustrative 3D installation: four event worlds on floating sculptural platforms, side by side in one scene — a wedding venue with an ivory arch, sheer drapes, a candlelit banquet table and floral stands; a concert stage with an arched truss, light beams, line arrays and a crowd; a glass nightclub rotunda with neon rings, a dancefloor and a rope entrance; and an agency pavilion with a keynote screen, reception desk, lounge and catering — joined by a marble plinth, a prussian ribbon, ivory rings and floating spheres.",
     "illustrative": "Illustrative visual — not a product screenshot",
     "sectorsLabel": "Event industries",
-    "showSector": "Show {name} in the 3D installation",
+    "showSector": "Bring {name} closer in the 3D installation",
     "sectors": {
       "weddings": {
         "name": "Weddings & Venues",
-        "text": "Venues, receptions, private events and catering."
+        "text": "Venues, weddings and private events"
       },
       "concerts": {
         "name": "Concerts & Festivals",
-        "text": "Stages, shows, tickets and access."
+        "text": "Concerts, festivals and shows"
       },
       "clubs": {
         "name": "Clubs & Nightlife",
-        "text": "Dancefloors, wristbands and guest entry."
+        "text": "Clubs, nightclubs and late-night events"
       },
       "agencies": {
         "name": "Agencies & Experiences",
-        "text": "Corporate events, installations and food experiences."
+        "text": "Agencies, corporate events and experiences"
       }
     }
+  },
+  "Control": {
+    "headline": {
+      "line1": [
+        "LESS",
+        "CHAOS."
+      ],
+      "line2": [
+        "MORE",
+        "CONTROL."
+      ]
+    },
+    "supporting": "Your event business deserves better than disconnected tools and complicated workflows. Bring everything together with one powerful platform.",
+    "words": {
+      "from": "CHAOS",
+      "to": "CONTROL"
+    },
+    "sceneLabel": "Illustrative 3D animation: on the left, a dark, stormy world where a calendar, tickets, a clock and a laptop drift apart around the cracked word CHAOS; the word shatters into hundreds of fragments that stream through a vortex to the bright world on the right, where they rebuild the solid word CONTROL on an ivory plinth, beside one ordered platform panel, a confirmation badge and rising bars.",
+    "illustrative": "Illustrative visual — not a product screenshot",
+    "replay": "Replay the transformation"
   }
 }

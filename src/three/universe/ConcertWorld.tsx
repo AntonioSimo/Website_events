@@ -5,132 +5,145 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { useUniverse } from "@/animations/universe/universeStore";
-import { mixHex, palette, tones } from "@/lib/tokens";
-import { createBeamMaterial, createLedMaterial } from "@/three/materials/universeMaterials";
+import { palette } from "@/lib/tokens";
+import { createBeamMaterial, createStageScreenMaterial } from "@/three/materials/universeMaterials";
+import { trussGeometry } from "@/three/geometries/sculpt";
+import { useKit } from "./kit";
+import { Platform } from "./parts";
 
-/** B. CONCERTS & FESTIVALS — stage, truss, LED wall, moving beams, speakers, crowd, floating ticket. */
-export function ConcertWorld({ ticket, lite }: { ticket: THREE.Texture; lite: boolean }) {
+const STAGE_Z = -0.8;
+const ARCH = { w: 1.72, h: 2.0 };
+const HEADS = 7;
+
+type Fan = { x: number; z: number; up: boolean; p: number; s: number };
+
+/** B. CONCERTS & FESTIVALS — arched truss stage, haze screen, moving beams, line arrays, crowd. */
+export function ConcertWorld({ index }: { index: number }) {
+  const { mat, geo: kitGeo, lite } = useKit();
   const store = useUniverse();
-  const led = useMemo(() => createLedMaterial(), []);
-  const beams = useMemo(() => [createBeamMaterial(palette.coral, 0.4), createBeamMaterial(palette.ivory, 0.5), createBeamMaterial(palette.coral, 0.4)], []);
-  const beamRefs = useRef<(THREE.Group | null)[]>([]);
-  const crowd = useRef<THREE.InstancedMesh>(null);
-  const ticketRef = useRef<THREE.Group>(null);
-  const crowdCount = lite ? 18 : 34;
-  const crowdSeeds = useMemo(
-    () =>
-      Array.from({ length: crowdCount }, (_, i) => ({
-        x: -0.95 + ((i * 0.618) % 1) * 1.9,
-        z: 0.55 + ((i * 0.381) % 1) * 0.55,
-        p: i * 1.7,
-      })),
-    [crowdCount],
-  );
+  const screen = useMemo(() => createStageScreenMaterial(), []);
+  const beams = useMemo(() => [createBeamMaterial(palette.coral, 0.34), createBeamMaterial(palette.ivory, 0.3)], []);
+  useEffect(() => () => [screen, ...beams].forEach((m) => m.dispose()), [screen, beams]);
+  const heads = useRef<(THREE.Group | null)[]>([]);
+  const fansDown = useRef<THREE.InstancedMesh>(null);
+  const fansUp = useRef<THREE.InstancedMesh>(null);
 
-  useEffect(() => {
-    const c = new THREE.Color();
-    crowdSeeds.forEach((_, i) =>
-      crowd.current?.setColorAt(i, c.set(i % 3 === 0 ? palette.sand : i % 3 === 1 ? palette.prussian : mixHex(palette.prussian, palette.sand, 0.45))),
+  const arch = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3(
+      Array.from({ length: 25 }, (_, i) => {
+        const a = Math.PI - (i / 24) * Math.PI;
+        return new THREE.Vector3(Math.cos(a) * ARCH.w, Math.sin(a) * ARCH.h, 0);
+      }),
     );
-    if (crowd.current?.instanceColor) crowd.current.instanceColor.needsUpdate = true;
-  }, [crowdSeeds]);
+    const headPts = Array.from({ length: HEADS }, (_, i) => curve.getPointAt(0.2 + (i / (HEADS - 1)) * 0.6));
+    return { geo: trussGeometry(curve, 0.075, lite ? 28 : 40, 0.012, 0.006), headPts };
+  }, [lite]);
+
+  const crowd = useMemo(() => {
+    const n = lite ? 42 : 78;
+    const out: Fan[] = [];
+    let s = 3;
+    const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+    while (out.length < n) {
+      const x = (r() * 2 - 1) * 1.85;
+      const z = -0.15 + r() * 1.75;
+      if ((x / 1.95) ** 2 + (z / 1.9) ** 2 > 0.92) continue;
+      out.push({ x, z, up: r() < 0.38, p: r() * 6.28, s: 0.3 + r() * 0.06 });
+    }
+    return { down: out.filter((f) => !f.up), up: out.filter((f) => f.up) };
+  }, [lite]);
 
   const d = useMemo(() => new THREE.Object3D(), []);
+  const place = (m: THREE.InstancedMesh | null, list: Fan[], t: number, amp: number) => {
+    if (!m) return;
+    list.forEach((f, i) => {
+      d.position.set(f.x, Math.max(0, Math.sin(t * 3.4 + f.p)) * amp, f.z);
+      d.rotation.set(0, Math.sin(f.p) * 0.4, 0);
+      d.scale.setScalar(f.s);
+      d.updateMatrix();
+      m.setMatrixAt(i, d.matrix);
+    });
+    m.instanceMatrix.needsUpdate = true;
+  };
+  useEffect(() => {
+    place(fansDown.current, crowd.down, 0, 0);
+    place(fansUp.current, crowd.up, 0, 0);
+    fansDown.current?.computeBoundingSphere();
+    fansUp.current?.computeBoundingSphere();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crowd]);
+
   useFrame(({ clock }) => {
     const t = store.reduced ? 0 : clock.elapsedTime;
-    led.uniforms.uTime.value = t;
-    beamRefs.current.forEach((b, i) => {
-      if (b) b.rotation.z = Math.sin(t * 0.7 + i * 1.9) * 0.38;
+    screen.uniforms.uTime.value = t;
+    heads.current.forEach((h, i) => {
+      if (h) h.rotation.set(-0.45 + Math.sin(t * 0.55 + i * 0.9) * 0.22, 0, Math.sin(t * 0.7 + i * 1.7) * 0.42);
     });
-    if (crowd.current) {
-      crowdSeeds.forEach((s, i) => {
-        const jump = store.reduced || lite ? 0 : Math.max(0, Math.sin(t * 3.2 + s.p)) * 0.035;
-        d.position.set(s.x, 0.09 + jump, s.z);
-        d.updateMatrix();
-        crowd.current!.setMatrixAt(i, d.matrix);
-      });
-      crowd.current.instanceMatrix.needsUpdate = true;
-    }
-    if (ticketRef.current) {
-      ticketRef.current.position.y = 2.0 + Math.sin(t * 0.9) * 0.08;
-      ticketRef.current.rotation.set(-0.15 + Math.sin(t * 0.5) * 0.06, 0.35 + Math.sin(t * 0.4) * 0.2, 0.12);
+    if (!lite && !store.reduced) {
+      place(fansDown.current, crowd.down, t, 0.02);
+      place(fansUp.current, crowd.up, t, 0.035);
     }
   });
 
-  const truss = mixHex(palette.sand, palette.prussian, 0.2);
   return (
     <group>
-      {/* Stage deck */}
-      <mesh position={[0, 0.12, -0.15]} castShadow receiveShadow>
-        <boxGeometry args={[2.1, 0.24, 1.0]} />
-        <meshPhysicalMaterial color={palette.prussian} roughness={0.45} clearcoat={0.4} />
+      <Platform index={index} rx={2.05} rz={1.95} pedestal={0.5} />
+      {/* Stage deck + coral edge */}
+      <mesh position={[0, 0.15, STAGE_Z]} material={mat.prussianMatte} castShadow receiveShadow>
+        <boxGeometry args={[3.1, 0.3, 1.0]} />
       </mesh>
-      <mesh position={[0, 0.245, 0.33]}>
-        <boxGeometry args={[2.1, 0.012, 0.03]} />
-        <meshBasicMaterial color={palette.coral} toneMapped={false} />
+      <mesh position={[0, 0.29, STAGE_Z + 0.505]} material={mat.neonCoral}>
+        <boxGeometry args={[3.1, 0.018, 0.01]} />
       </mesh>
-      {/* LED wall */}
-      <mesh position={[0, 0.82, -0.6]} material={led}>
-        <planeGeometry args={[1.75, 0.95]} />
+      {/* Haze screen */}
+      <mesh position={[0, 1.0, STAGE_Z - 0.42]} material={screen}>
+        <planeGeometry args={[3.0, 1.4]} />
       </mesh>
-      <mesh position={[0, 0.82, -0.63]} castShadow>
-        <boxGeometry args={[1.85, 1.05, 0.04]} />
-        <meshStandardMaterial color={tones.prussianDeep} roughness={0.6} />
+      <mesh position={[0, 1.0, STAGE_Z - 0.47]} material={mat.prussianMatte} castShadow>
+        <boxGeometry args={[3.12, 1.52, 0.08]} />
       </mesh>
-      {/* Truss */}
-      {[-1.02, 1.02].map((x) => (
-        <mesh key={x} position={[x, 0.8, -0.15]} castShadow>
-          <boxGeometry args={[0.07, 1.6, 0.07]} />
-          <meshStandardMaterial color={truss} roughness={0.35} metalness={0.6} wireframe={false} />
-        </mesh>
-      ))}
-      <mesh position={[0, 1.58, -0.15]} castShadow>
-        <boxGeometry args={[2.14, 0.08, 0.08]} />
-        <meshStandardMaterial color={truss} roughness={0.35} metalness={0.6} />
-      </mesh>
-      {/* Moving heads + beams */}
-      {[-0.62, 0, 0.62].map((x, i) => (
-        <group key={x} ref={(el) => void (beamRefs.current[i] = el)} position={[x, 1.52, -0.12]}>
-          <mesh castShadow>
-            <cylinderGeometry args={[0.06, 0.07, 0.1, 16]} />
-            <meshStandardMaterial color={palette.prussian} roughness={0.4} />
-          </mesh>
-          {!lite && (
-            <mesh position={[0, -0.68, 0.12]} rotation-x={0.18} material={beams[i]} renderOrder={3}>
-              <coneGeometry args={[0.36, 1.3, 32, 1, true]} />
+      {/* Arched truss */}
+      <group position={[0, 0.3, STAGE_Z + 0.1]}>
+        <mesh geometry={arch.geo} material={mat.steel} castShadow />
+        {arch.headPts.map((p, i) => (
+          <group key={i} position={p} ref={(el) => void (heads.current[i] = el)}>
+            <mesh material={mat.prussianMatte}>
+              <cylinderGeometry args={[0.05, 0.06, 0.09, 12]} />
             </mesh>
-          )}
-        </group>
-      ))}
-      {/* Speaker stacks */}
-      {[-1.28, 1.28].map((x) => (
-        <group key={x} position={[x, 0, 0.05]}>
-          {[0, 1].map((k) => (
-            <group key={k} position={[0, 0.17 + k * 0.33, 0]}>
-              <mesh castShadow>
-                <boxGeometry args={[0.32, 0.32, 0.3]} />
-                <meshStandardMaterial color={tones.prussianDeep} roughness={0.55} />
+            <mesh position={[0, -0.05, 0]} material={i % 2 ? mat.neonSoft : mat.flame}>
+              <circleGeometry args={[0.04, 12]} />
+            </mesh>
+            {!lite && (
+              <mesh position={[0, -1.05, 0]} material={beams[i % 2]} renderOrder={3}>
+                <coneGeometry args={[0.32, 2.1, 24, 1, true]} />
               </mesh>
-              <mesh position={[0, 0, 0.152]}>
-                <circleGeometry args={[0.1, 32]} />
-                <meshStandardMaterial color={palette.coral} roughness={0.6} />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      ))}
-      {/* Crowd */}
-      <instancedMesh ref={crowd} args={[undefined, undefined, crowdCount]} castShadow>
-        <capsuleGeometry args={[0.045, 0.09, 4, 8]} />
-        <meshStandardMaterial roughness={0.7} />
-      </instancedMesh>
-      {/* Floating ticket — the hero's ticket returns */}
-      <group ref={ticketRef} position={[0.15, 2.0, 0.25]}>
-        <mesh castShadow>
-          <planeGeometry args={[1.25, 1.25 * (392 / 1024)]} />
-          <meshStandardMaterial map={ticket} alphaTest={0.5} side={THREE.DoubleSide} roughness={0.8} />
-        </mesh>
+            )}
+          </group>
+        ))}
       </group>
+      {/* Line arrays (flown) + subs */}
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * 1.98, 0, STAGE_Z + 0.15]}>
+          <mesh position={[0, 2.08, 0]} material={mat.steel}>
+            <boxGeometry args={[0.36, 0.03, 0.3]} />
+          </mesh>
+          {[0, 1, 2, 3, 4].map((k) => (
+            <mesh key={k} position={[0, 1.95 - k * 0.15, k * 0.012]} rotation-x={k * 0.06} material={mat.prussianMatte} castShadow>
+              <boxGeometry args={[0.34, 0.13, 0.28]} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.2, 0.2]} material={mat.prussianMatte} castShadow>
+            <boxGeometry args={[0.36, 0.4, 0.34]} />
+          </mesh>
+        </group>
+      ))}
+      {/* Crowd silhouettes */}
+      <instancedMesh ref={fansDown} args={[kitGeo.figure, mat.crowd, crowd.down.length]} castShadow />
+      <instancedMesh ref={fansUp} args={[kitGeo.figureUp, mat.crowd, crowd.up.length]} castShadow />
+      {/* Barrier */}
+      <mesh position={[0, 0.12, -0.22]} material={mat.steel}>
+        <boxGeometry args={[2.9, 0.025, 0.025]} />
+      </mesh>
     </group>
   );
 }

@@ -83,27 +83,47 @@
       ]
     },
     "subtitle": "Eén platform. Verschillende bedrijven. Eindeloze mogelijkheden.",
-    "sceneLabel": "Illustratieve 3D-installatie: één ronde sculptuur met vier terrassen — een trouwlocatie met gedekte tafel en bloemenboog, een concertpodium met licht en een zwevend ticket, een clubdansvloer met DJ-booth, lasers en polsbandje, en een paviljoen van een bureau met expositiepanelen, catering en een zwevende installatie — allemaal met licht verbonden aan een centrale kern die het platform voorstelt.",
+    "sceneLabel": "Illustratieve 3D-installatie: vier evenementenwerelden op zwevende sculpturale platforms, naast elkaar in één scène — een trouwlocatie met ivoren boog, lichte draperieën, een gedekte tafel bij kaarslicht en bloemstukken; een concertpodium met boogtruss, lichtbundels, line-arrays en publiek; een glazen clubrotonde met neonringen, dansvloer en entree met koord; en een paviljoen van een bureau met keynotescherm, receptie, lounge en catering — verbonden door een marmeren sokkel, een Pruisischblauw lint, ivoren ringen en zwevende bollen.",
     "illustrative": "Illustratief beeld — geen screenshot van het product",
     "sectorsLabel": "Evenementensectoren",
-    "showSector": "Toon {name} in de 3D-installatie",
+    "showSector": "Breng {name} dichterbij in de 3D-installatie",
     "sectors": {
       "weddings": {
         "name": "Bruiloften & Locaties",
-        "text": "Locaties, recepties, privé-evenementen en catering."
+        "text": "Locaties, bruiloften en privé-evenementen"
       },
       "concerts": {
         "name": "Concerten & Festivals",
-        "text": "Podia, shows, tickets en toegang."
+        "text": "Concerten, festivals en shows"
       },
       "clubs": {
         "name": "Clubs & Nachtleven",
-        "text": "Dansvloeren, polsbandjes en gastentoegang."
+        "text": "Clubs, discotheken en nachtevenementen"
       },
       "agencies": {
         "name": "Bureaus & Belevingen",
-        "text": "Bedrijfsevenementen, installaties en food-beleving."
+        "text": "Bureaus, evenementen en belevingen"
       }
     }
+  },
+  "Control": {
+    "headline": {
+      "line1": [
+        "MINDER",
+        "CHAOS."
+      ],
+      "line2": [
+        "MEER",
+        "CONTROLE."
+      ]
+    },
+    "supporting": "Je evenementenbedrijf verdient beter dan losse tools en ingewikkelde workflows. Breng alles samen in één krachtig platform.",
+    "words": {
+      "from": "CHAOS",
+      "to": "CONTROLE"
+    },
+    "sceneLabel": "Illustratieve 3D-animatie: links een donkere, stormachtige wereld waarin een kalender, tickets, een klok en een laptop uiteendrijven rond het gebarsten woord CHAOS; het woord spat uiteen in honderden fragmenten die door een draaikolk naar de lichte wereld rechts stromen, waar ze het massieve woord CONTROLE opbouwen op een ivoren sokkel, naast één geordend platformpaneel, een bevestigingsbadge en stijgende balken.",
+    "illustrative": "Illustratief beeld — geen screenshot van het product",
+    "replay": "Bekijk de transformatie opnieuw"
   }
 }

@@ -1,147 +1,222 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { useUniverse } from "@/animations/universe/universeStore";
 import { mixHex, palette, tones } from "@/lib/tokens";
+import { sweepBand } from "@/three/geometries/sculpt";
+import { useKit } from "./kit";
+import { Platform, useInstances } from "./parts";
 
-const N = 7;
-const TILE = 0.2;
-const GAP = 0.024;
-const FLOOR = [palette.coral, tones.coralSoft, palette.ivory, mixHex(palette.prussian, palette.sand, 0.35)].map((c) => new THREE.Color(c));
+const R = 1.08;
+const H = 2.1;
+const TILE = 0.19;
+const FLOOR = [palette.coral, tones.coralSoft, palette.ivory, mixHex(palette.prussian, palette.coral, 0.35), tones.prussianDeep].map((c) => new THREE.Color(c));
 
-/** C. CLUBS & NIGHTLIFE — glowing dancefloor, DJ booth, mirror ball, lasers, rope entrance, wristband. */
-export function ClubWorld({ band, tag, lite }: { band: THREE.Texture; tag: THREE.Texture; lite: boolean }) {
+/** C. CLUBS & NIGHTLIFE — glass rotunda with neon rings, light bars, dancefloor, balcony, rope entrance. */
+export function ClubWorld({ index }: { index: number }) {
+  const { mat, geo: kitGeo, lite } = useKit();
   const store = useUniverse();
   const floor = useRef<THREE.InstancedMesh>(null);
+  const bars = useRef<THREE.InstancedMesh>(null);
+  const dancers = useRef<THREE.InstancedMesh>(null);
+  const balcony = useRef<THREE.InstancedMesh>(null);
   const ball = useRef<THREE.Mesh>(null);
-  const lasers = useRef<THREE.Group>(null);
-  const wrist = useRef<THREE.Group>(null);
+  const rings = useRef<(THREE.Mesh | null)[]>([]);
   const lastTick = useRef(-1);
 
-  const rope = useMemo(() => {
-    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.38, 0.33, 0.98), new THREE.Vector3(0, 0.16, 1.02), new THREE.Vector3(0.38, 0.33, 0.98));
-    return new THREE.TubeGeometry(curve, 24, 0.014, 8, false);
-  }, []);
-  const bandTex = useMemo(() => {
-    const t = band.clone();
-    t.wrapS = THREE.RepeatWrapping;
-    t.repeat.set(1, 1);
-    t.needsUpdate = true;
-    return t;
-  }, [band]);
+  // Club-only light materials (pulse independently of the rest of the sculpture).
+  const neon = useMemo(
+    () => ({
+      ring: new THREE.MeshBasicMaterial({ color: tones.coralSoft, toneMapped: false }),
+      bar: new THREE.MeshBasicMaterial({ color: tones.coralSoft, toneMapped: false }),
+      interior: new THREE.MeshStandardMaterial({ color: tones.prussianDeep, roughness: 0.55, side: THREE.BackSide }),
+      tile: new THREE.MeshBasicMaterial({ toneMapped: false }),
+    }),
+    [],
+  );
+  useEffect(() => () => Object.values(neon).forEach((m) => m.dispose()), [neon]);
 
-  const d = useMemo(() => new THREE.Object3D(), []);
+  const geo = useMemo(() => {
+    const swoosh = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-2.3, 0.15, -0.4),
+      new THREE.Vector3(-1.75, 1.45, -1.25),
+      new THREE.Vector3(-0.35, 2.15, -1.6),
+      new THREE.Vector3(1.3, 2.0, -1.35),
+      new THREE.Vector3(2.2, 1.2, -0.7),
+      new THREE.Vector3(2.05, 0.3, 0.05),
+    ]);
+    const z = new THREE.Vector3(0, 0, 1);
+    return {
+      rope: new THREE.TubeGeometry(
+        new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.38, 0.31, 1.3), new THREE.Vector3(0, 0.16, 1.34), new THREE.Vector3(0.38, 0.31, 1.3)),
+        20,
+        0.014,
+        6,
+        false,
+      ),
+      swoosh: sweepBand(swoosh, {
+        width: (u) => 0.2 + Math.sin(Math.PI * Math.min(1, u * 1.15)) * 0.72,
+        thickness: 0.13,
+        across: (_, t) => new THREE.Vector3().crossVectors(t, z),
+        segments: 120,
+      }),
+    };
+  }, []);
+  useEffect(() => () => Object.values(geo).forEach((g) => g.dispose()), [geo]);
+
+  const tiles = useMemo(() => {
+    const out: { p: [number, number, number] }[] = [];
+    for (let i = -5; i <= 5; i++)
+      for (let j = -5; j <= 5; j++) {
+        const x = i * (TILE + 0.02);
+        const z = j * (TILE + 0.02);
+        if (Math.hypot(x, z) < R - 0.12) out.push({ p: [x, 0.012, z] });
+      }
+    return out;
+  }, []);
+  const barItems = useMemo(() => {
+    const n = lite ? 8 : 12;
+    return Array.from({ length: n }, (_, i) => {
+        const th = Math.PI / 2 + 0.25 + (i / (n - 1)) * (Math.PI - 0.5);
+        return { p: [Math.sin(th) * (R - 0.06), 1.05, Math.cos(th) * (R - 0.06)] as [number, number, number], r: [0, th, 0] as [number, number, number] };
+    });
+  }, [lite]);
+  const dancerItems = useMemo(() => {
+    const out: { p: [number, number, number]; r: [number, number, number]; s: number }[] = [];
+    const n = lite ? 10 : 18;
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.39996;
+      const d = 0.25 + Math.sqrt(i / n) * 0.62;
+      out.push({ p: [Math.cos(a) * d, 0.02, Math.sin(a) * d + 0.1], r: [0, a, 0], s: 0.27 });
+    }
+    return out;
+  }, [lite]);
+  const balconyItems = useMemo(
+    () =>
+      Array.from({ length: 13 }, (_, i) => {
+        const th = Math.PI / 2 + 0.2 + (i / 12) * (Math.PI - 0.4);
+        return { p: [Math.sin(th) * 0.98, 1.08, Math.cos(th) * 0.98] as [number, number, number], r: [0, th + Math.PI, 0] as [number, number, number], s: 0.25 };
+      }),
+    [],
+  );
+  useInstances(bars, barItems);
+  useInstances(dancers, dancerItems);
+  useInstances(balcony, balconyItems);
+  useInstances(floor, tiles);
+
   const paint = (t: number) => {
     const m = floor.current;
     if (!m) return;
-    for (let i = 0; i < N * N; i++) {
-      const cx = (i % N) - (N - 1) / 2;
-      const cz = Math.floor(i / N) - (N - 1) / 2;
-      if (lastTick.current < 0) {
-        d.position.set(cx * (TILE + GAP), 0.012, cz * (TILE + GAP) + 0.05);
-        d.updateMatrix();
-        m.setMatrixAt(i, d.matrix);
-      }
-      const wave = Math.sin(Math.hypot(cx, cz) * 1.3 - t * 2.4) + Math.sin(cx * 0.9 + t * 1.1);
-      const idx = ((Math.floor((wave + 2) * 1.2) % FLOOR.length) + FLOOR.length) % FLOOR.length;
+    tiles.forEach((tile, i) => {
+      const [x, , z] = tile.p;
+      const wave = Math.sin(Math.hypot(x, z) * 6 - t * 2.6) + Math.sin(x * 5 + t * 1.2);
+      const idx = ((Math.floor((wave + 2) * 1.25) % FLOOR.length) + FLOOR.length) % FLOOR.length;
       m.setColorAt(i, FLOOR[idx]);
-    }
-    m.instanceMatrix.needsUpdate = true;
+    });
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- paint reads refs only
+  useEffect(() => paint(0), [tiles]);
 
   useFrame(({ clock }) => {
     const t = store.reduced ? 0 : clock.elapsedTime;
-    // Re-colour the floor ~6× per second (cheap, reads as a lighting program).
     const tick = Math.floor(t * 6);
-    if (tick !== lastTick.current) {
-      paint(lite ? 0 : t);
+    if (tick !== lastTick.current && !lite) {
+      paint(t);
       lastTick.current = tick;
     }
+    // Neon breathes between soft coral and ivory-hot.
+    const pulse = 0.5 + 0.5 * Math.sin(t * 1.8);
+    neon.ring.color.set(tones.coralSoft).lerp(new THREE.Color(palette.ivory), pulse * 0.6);
+    neon.bar.color.set(palette.coral).lerp(new THREE.Color(tones.coralSoft), 0.5 + 0.5 * Math.sin(t * 2.6 + 1));
+    rings.current.forEach((r, i) => r && (r.rotation.z = t * (i ? -0.25 : 0.18)));
     if (ball.current) ball.current.rotation.y = t * 0.6;
-    if (lasers.current && !lite) {
-      lasers.current.children.forEach((l, i) => {
-        l.rotation.z = (i - 1.5) * 0.32 + Math.sin(t * 1.4 + i) * 0.22;
-        l.rotation.x = -0.35 + Math.sin(t * 0.9 + i * 0.7) * 0.18;
-      });
-    }
-    if (wrist.current) {
-      wrist.current.position.y = 1.2 + Math.sin(t * 1.0 + 1) * 0.07;
-      wrist.current.rotation.set(0.5 + Math.sin(t * 0.6) * 0.1, t * 0.35, -0.25);
-    }
   });
 
   return (
     <group>
-      <instancedMesh ref={floor} args={[undefined, undefined, N * N]} receiveShadow>
-        <boxGeometry args={[TILE, 0.02, TILE]} />
-        <meshBasicMaterial toneMapped={false} />
-      </instancedMesh>
-      {/* DJ booth */}
-      <group position={[0, 0, -0.78]}>
-        <mesh position={[0, 0.19, 0]} castShadow>
-          <boxGeometry args={[0.95, 0.38, 0.32]} />
-          <meshPhysicalMaterial color={tones.prussianDeep} roughness={0.35} clearcoat={0.6} />
+      <Platform index={index} rx={1.85} rz={1.65} top={mat.prussian} pedestal={0.4} />
+      <mesh geometry={geo.swoosh} material={mat.prussian} castShadow receiveShadow />
+
+      <group position={[0, 0, -0.12]}>
+        {/* Dancefloor */}
+        <mesh position={[0, 0.005, 0]} material={mat.prussianMatte} receiveShadow>
+          <cylinderGeometry args={[R + 0.06, R + 0.06, 0.02, 64]} />
         </mesh>
-        <mesh position={[0, 0.2, 0.162]}>
-          <planeGeometry args={[0.95, 0.04]} />
-          <meshBasicMaterial color={palette.coral} toneMapped={false} />
+        <instancedMesh ref={floor} args={[undefined, neon.tile, tiles.length]}>
+          <boxGeometry args={[TILE, 0.02, TILE]} />
+        </instancedMesh>
+        {/* Interior shell (back half) + light bars */}
+        <mesh position={[0, H / 2, 0]} material={neon.interior}>
+          <cylinderGeometry args={[R, R, H, 64, 1, true, Math.PI / 2, Math.PI]} />
         </mesh>
-        {[-0.24, 0.24].map((x) => (
-          <mesh key={x} position={[x, 0.39, 0]} castShadow>
-            <cylinderGeometry args={[0.1, 0.1, 0.02, 32]} />
-            <meshStandardMaterial color={palette.sand} roughness={0.3} metalness={0.6} />
+        <instancedMesh ref={bars} args={[undefined, neon.bar, barItems.length]}>
+          <boxGeometry args={[0.035, 1.55, 0.02]} />
+        </instancedMesh>
+        {/* Balcony + guests */}
+        <mesh position={[0, 1.0, 0]} rotation-x={Math.PI / 2} material={mat.prussian} castShadow>
+          <torusGeometry args={[R - 0.02, 0.045, 10, 72]} />
+        </mesh>
+        <mesh position={[0, 1.035, 0]} rotation-x={Math.PI / 2} material={neon.ring}>
+          <torusGeometry args={[R + 0.035, 0.014, 6, 96]} />
+        </mesh>
+        <mesh position={[0, 1.14, 0]} material={mat.glass}>
+          <cylinderGeometry args={[R + 0.02, R + 0.02, 0.24, 64, 1, true]} />
+        </mesh>
+        <instancedMesh ref={balcony} args={[kitGeo.figure, mat.crowd, balconyItems.length]} />
+        <instancedMesh ref={dancers} args={[kitGeo.figureUp, mat.crowd, dancerItems.length]} castShadow />
+        {/* Ceiling + neon rings */}
+        <mesh position={[0, H - 0.06, 0]} material={mat.prussianMatte}>
+          <cylinderGeometry args={[R, R, 0.1, 64]} />
+        </mesh>
+        {[0.82, 0.58].map((r, i) => (
+          <mesh key={r} ref={(el) => void (rings.current[i] = el)} position={[0, H - 0.2 - i * 0.07, 0]} rotation-x={Math.PI / 2} material={neon.ring}>
+            <torusGeometry args={[r, 0.032, 10, 96]} />
           </mesh>
         ))}
-      </group>
-      {/* Lasers from the booth */}
-      {!lite && (
-        <group ref={lasers} position={[0, 0.4, -0.78]}>
-          {[0, 1, 2, 3].map((i) => (
-            <group key={i}>
-              <mesh position={[0, 0.55, 0]}>
-                <cylinderGeometry args={[0.006, 0.006, 1.1, 6]} />
-                <meshBasicMaterial color={i % 2 ? palette.coral : tones.coralSoft} transparent opacity={0.75} toneMapped={false} />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      )}
-      {/* Mirror ball */}
-      <mesh ref={ball} position={[0, 1.55, 0]} castShadow>
-        <icosahedronGeometry args={[0.2, 2]} />
-        <meshStandardMaterial color={palette.ivory} roughness={0.12} metalness={1} flatShading />
-      </mesh>
-      {/* Rope entrance — access management */}
-      {[-0.4, 0.4].map((x) => (
-        <group key={x} position={[x, 0, 0.98]}>
-          <mesh position={[0, 0.17, 0]} castShadow>
-            <cylinderGeometry args={[0.018, 0.022, 0.34, 12]} />
-            <meshStandardMaterial color={palette.sand} roughness={0.25} metalness={0.8} />
+        <mesh position={[0, H + 0.08, 0]} material={mat.ivory} castShadow receiveShadow>
+          <cylinderGeometry args={[R + 0.16, R + 0.12, 0.18, 72]} />
+        </mesh>
+        <mesh position={[0, H + 0.17, 0]} rotation-x={Math.PI / 2} material={mat.steel}>
+          <torusGeometry args={[R + 0.12, 0.035, 10, 96]} />
+        </mesh>
+        {/* Glass rotunda (front) */}
+        <mesh position={[0, H / 2, 0]} material={mat.glass}>
+          <cylinderGeometry args={[R + 0.1, R + 0.1, H, 64, 1, true, -Math.PI / 2, Math.PI]} />
+        </mesh>
+        {[-0.95, -0.35, 0.35, 0.95].map((a) => (
+          <mesh key={a} position={[Math.sin(a) * (R + 0.1), H / 2, Math.cos(a) * (R + 0.1)]} material={mat.steel}>
+            <cylinderGeometry args={[0.018, 0.018, H, 8]} />
           </mesh>
-          <mesh position={[0, 0.355, 0]}>
+        ))}
+        {/* DJ booth */}
+        <mesh position={[0, 0.2, -0.62]} material={mat.prussian} castShadow>
+          <boxGeometry args={[0.7, 0.36, 0.26]} />
+        </mesh>
+        <mesh position={[0, 0.3, -0.485]} material={mat.neonCoral}>
+          <boxGeometry args={[0.7, 0.025, 0.005]} />
+        </mesh>
+        <mesh ref={ball} position={[0, 1.5, 0]} material={mat.steel} castShadow>
+          <icosahedronGeometry args={[0.15, 2]} />
+        </mesh>
+        <mesh position={[0, 1.3, -0.5]} scale={[2.3, 1.9, 1]} geometry={kitGeo.plane} material={mat.glowCoral} />
+      </group>
+
+      {/* Rope entrance — guest access */}
+      {[-0.38, 0.38].map((x) => (
+        <group key={x} position={[x, 0, 1.3]}>
+          <mesh position={[0, 0.16, 0]} material={mat.brass} castShadow>
+            <cylinderGeometry args={[0.018, 0.024, 0.32, 10]} />
+          </mesh>
+          <mesh position={[0, 0.33, 0]} material={mat.brass}>
             <sphereGeometry args={[0.03, 12, 10]} />
-            <meshStandardMaterial color={palette.sand} roughness={0.25} metalness={0.8} />
           </mesh>
         </group>
       ))}
-      <mesh geometry={rope} castShadow>
-        <meshStandardMaterial color={palette.coral} roughness={0.7} />
-      </mesh>
-      {/* Floating wristband — the hero's pass returns */}
-      <group ref={wrist} position={[0.62, 1.2, 0.35]}>
-        <mesh castShadow>
-          <cylinderGeometry args={[0.27, 0.27, 0.1, 48, 1, true]} />
-          <meshStandardMaterial map={bandTex} roughness={0.75} side={THREE.DoubleSide} />
-        </mesh>
-        <mesh position={[0, 0, 0.285]}>
-          <boxGeometry args={[0.2, 0.1, 0.025]} />
-          <meshStandardMaterial map={tag} roughness={0.4} />
-        </mesh>
-      </group>
+      <mesh geometry={geo.rope} material={mat.coral} />
     </group>
   );
 }

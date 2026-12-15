@@ -1,158 +1,157 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
 import { useUniverse } from "@/animations/universe/universeStore";
-import { mixHex, palette, tones } from "@/lib/tokens";
-import { chairGeometry, clothGeometry } from "@/three/objects/EventVenue";
+import { mixHex, palette } from "@/lib/tokens";
+import { sweepBand } from "@/three/geometries/sculpt";
+import { chairGeometry } from "@/three/objects/EventVenue";
+import { useKit } from "./kit";
+import { Platform, Tree, useInstances } from "./parts";
 
-const SEATS = 6;
-const BLOOM_COLORS = [palette.ivory, palette.coral, tones.coralSoft, palette.ivory, palette.sand];
+const TABLE = { x: -0.15, z: 0.12, len: 2.9, w: 0.54, h: 0.4, yaw: -0.06 };
+const SEATS_PER_SIDE = 7;
+const BLOOMS = [palette.ivory, palette.ivory, mixHex(palette.ivory, palette.sand, 0.35), palette.ivory, mixHex(palette.ivory, palette.coral, 0.25), palette.ivory, palette.sand];
 
-/** A. WEDDINGS & VENUES — dressed round table, floral arch, festoon lights, cake. */
-export function WeddingWorld({ lite }: { lite: boolean }) {
+function seeded(seed: number) {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+}
+
+/** A. WEDDINGS & VENUES — ivory arch, sheer drapes, banquet table, candles, floral stands. */
+export function WeddingWorld({ index }: { index: number }) {
+  const { mat, lite } = useKit();
   const store = useUniverse();
   const chairs = useRef<THREE.InstancedMesh>(null);
-  const plates = useRef<THREE.InstancedMesh>(null);
+  const candles = useRef<THREE.InstancedMesh>(null);
+  const flames = useRef<THREE.InstancedMesh>(null);
   const blooms = useRef<THREE.InstancedMesh>(null);
-  const bulbs = useRef<THREE.InstancedMesh>(null);
-  const bulbMat = useRef<THREE.MeshBasicMaterial>(null);
 
-  const geo = useMemo(() => ({ chair: chairGeometry(), cloth: clothGeometry() }), []);
-  const arch = useMemo(() => {
-    const pts: THREE.Vector3[] = [];
-    const n = lite ? 22 : 34;
-    for (let i = 0; i < n; i++) {
-      const a = (i / (n - 1)) * Math.PI;
-      pts.push(new THREE.Vector3(Math.cos(a) * 0.78, Math.sin(a) * 0.95, 0));
+  const geo = useMemo(() => {
+    // Monumental arch: half-ring band rising from the left edge, landing behind the table.
+    const arc = new THREE.EllipseCurve(-0.5, 0, 1.95, 1.8, Math.PI, 0, true, 0);
+    const pts = arc.getPoints(64).map((p) => new THREE.Vector3(p.x, p.y, -1.0));
+    const arch = sweepBand(new THREE.CatmullRomCurve3(pts), { width: 0.55, thickness: 0.17, across: () => new THREE.Vector3(0, 0, 1), segments: 80 });
+    // Sheer drapes: a softly pleated sheet hung under the arch.
+    const drape = new THREE.PlaneGeometry(2.7, 1.4, lite ? 40 : 90, 1);
+    const p = drape.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      p.setZ(i, Math.sin(x * 22) * 0.035 - x * x * 0.05);
     }
-    return pts;
+    drape.computeVertexNormals();
+    drape.translate(-0.55, 0.7, -1.08);
+    return { arch, drape, chair: chairGeometry() };
   }, [lite]);
-  const festoon = useMemo(() => {
-    const pts: THREE.Vector3[] = [];
-    const n = 15;
-    for (let i = 0; i < n; i++) {
-      const u = i / (n - 1);
-      const x = -0.95 + u * 1.9;
-      pts.push(new THREE.Vector3(x, 1.12 - Math.sin(u * Math.PI) * 0.26, 0.38));
-    }
-    return pts;
-  }, []);
 
-  useEffect(() => {
-    const d = new THREE.Object3D();
-    const c = new THREE.Color();
-    for (let i = 0; i < SEATS; i++) {
-      const a = (i / SEATS) * Math.PI * 2 + Math.PI / SEATS;
-      d.position.set(Math.sin(a) * 0.78, 0, Math.cos(a) * 0.78);
-      d.rotation.set(0, a, 0);
-      d.scale.setScalar(0.55);
-      d.updateMatrix();
-      chairs.current?.setMatrixAt(i, d.matrix);
-      d.position.set(Math.sin(a) * 0.38, 0.415, Math.cos(a) * 0.38);
-      d.scale.setScalar(1);
-      d.updateMatrix();
-      plates.current?.setMatrixAt(i, d.matrix);
+  const layout = useMemo(() => {
+    const r = seeded(11);
+    const chairItems: { p: [number, number, number]; r: [number, number, number]; s: number }[] = [];
+    for (let side = 0; side < 2; side++) {
+      for (let i = 0; i < SEATS_PER_SIDE; i++) {
+        const x = -TABLE.len / 2 + 0.22 + (i / (SEATS_PER_SIDE - 1)) * (TABLE.len - 0.44);
+        const z = side ? -0.42 : 0.42;
+        chairItems.push({ p: [x, 0, z], r: [0, side ? Math.PI : 0, 0], s: 0.56 });
+      }
     }
-    arch.forEach((p, i) => {
-      d.position.set(p.x, p.y + 0.02, -0.72 + (i % 2) * 0.03);
-      d.rotation.set(0, 0, 0);
-      d.scale.setScalar(0.7 + ((i * 7) % 5) * 0.12);
-      d.updateMatrix();
-      blooms.current?.setMatrixAt(i, d.matrix);
-      blooms.current?.setColorAt(i, c.set(BLOOM_COLORS[i % BLOOM_COLORS.length]));
+    // Candles: a row on the table + a candlelit ledge behind it.
+    const candleItems: { p: [number, number, number]; s: [number, number, number] }[] = [];
+    for (let i = 0; i < 9; i++) {
+      const x = -TABLE.len / 2 + 0.3 + i * ((TABLE.len - 0.6) / 8);
+      const k = 0.8 + (i % 3) * 0.25;
+      candleItems.push({ p: [x, TABLE.h + 0.016 + 0.08 * k, i % 2 ? 0.08 : -0.08], s: [1, k, 1] });
+    }
+    const ledge = lite ? 10 : 18;
+    for (let i = 0; i < ledge; i++) {
+      const x = -2.0 + (i / (ledge - 1)) * 3.3;
+      const k = 1.2 + r() * 1.8;
+      candleItems.push({ p: [x - TABLE.x, 0.14 + 0.08 * k, -0.8 - TABLE.z + (i % 2) * 0.07], s: [1.1, k, 1.1] });
+    }
+    const flameItems = candleItems.map((c) => ({ p: [c.p[0], c.p[1] + 0.08 * c.s[1] + 0.02, c.p[2]] as [number, number, number], s: [1, 1.5, 1] as [number, number, number] }));
+    // Floral clusters: three table centrepieces + two tall stands.
+    const clusters: { c: [number, number, number]; n: number; rad: number }[] = [
+      { c: [-1.0, TABLE.h + 0.6, 0], n: 14, rad: 0.2 },
+      { c: [0.05, TABLE.h + 0.66, 0], n: 16, rad: 0.22 },
+      { c: [1.05, TABLE.h + 0.6, 0], n: 14, rad: 0.2 },
+    ];
+    const stands: [number, number, number][] = [
+      [-1.95, 0, 0.55],
+      [1.85, 0, -0.35],
+    ];
+    stands.forEach(([x, , z]) => clusters.push({ c: [x - TABLE.x, 1.28, z - TABLE.z], n: lite ? 16 : 24, rad: 0.34 }));
+    const bloomItems: { p: [number, number, number]; s: number; c: string }[] = [];
+    clusters.forEach((cl) => {
+      for (let i = 0; i < cl.n; i++) {
+        const a = r() * Math.PI * 2;
+        const e = r() * Math.PI - Math.PI / 2;
+        const d = cl.rad * (0.55 + r() * 0.45);
+        bloomItems.push({
+          p: [cl.c[0] + Math.cos(a) * Math.cos(e) * d * 1.2, cl.c[1] + Math.sin(e) * d * 0.75, cl.c[2] + Math.sin(a) * Math.cos(e) * d],
+          s: 0.7 + r() * 0.6,
+          c: BLOOMS[i % BLOOMS.length],
+        });
+      }
     });
-    festoon.forEach((p, i) => {
-      d.position.copy(p);
-      d.scale.setScalar(1);
-      d.updateMatrix();
-      bulbs.current?.setMatrixAt(i, d.matrix);
-    });
-    [chairs, plates, blooms, bulbs].forEach((r) => {
-      if (!r.current) return;
-      r.current.instanceMatrix.needsUpdate = true;
-      if (r.current.instanceColor) r.current.instanceColor.needsUpdate = true;
-    });
-  }, [arch, festoon]);
+    return { chairItems, candleItems, flameItems, clusters, stands, bloomItems };
+  }, [lite]);
+
+  useInstances(chairs, layout.chairItems);
+  useInstances(candles, layout.candleItems);
+  useInstances(flames, layout.flameItems);
+  useInstances(blooms, layout.bloomItems);
 
   useFrame(({ clock }) => {
-    if (!bulbMat.current || store.reduced) return;
-    // Warm flicker of the festoon (subtle, cinematic — not a blink).
-    const f = 0.85 + Math.sin(clock.elapsedTime * 3.1) * 0.05 + Math.sin(clock.elapsedTime * 7.3) * 0.03;
-    bulbMat.current.color.set(tones.coralSoft).lerp(new THREE.Color(palette.ivory), f - 0.6);
+    if (store.reduced || lite) return;
+    // Warm candle flicker (colour only — subtle, cinematic).
+    const t = clock.elapsedTime;
+    const f = 0.5 + Math.sin(t * 5.1) * 0.25 + Math.sin(t * 11.3) * 0.15;
+    mat.flame.color.set(palette.ivory).lerp(new THREE.Color(palette.coral), 0.2 + f * 0.15);
   });
 
   return (
     <group>
-      {/* Dressed table */}
-      <group scale={0.55}>
-        <mesh geometry={geo.cloth} castShadow receiveShadow>
-          <meshStandardMaterial color={palette.ivory} roughness={0.9} side={THREE.DoubleSide} />
-        </mesh>
-      </group>
-      <instancedMesh ref={plates} args={[undefined, undefined, SEATS]} castShadow>
-        <cylinderGeometry args={[0.08, 0.07, 0.012, 24]} />
-        <meshPhysicalMaterial color={palette.ivory} roughness={0.25} clearcoat={0.6} />
-      </instancedMesh>
-      <instancedMesh ref={chairs} args={[geo.chair, undefined, SEATS]} castShadow>
-        <meshStandardMaterial color={mixHex(palette.sand, palette.prussian, 0.12)} roughness={0.45} metalness={0.35} />
-      </instancedMesh>
-      <group position={[0, 0.41, 0]}>
-        <mesh position={[0, 0.07, 0]} castShadow>
-          <cylinderGeometry args={[0.05, 0.065, 0.14, 24]} />
-          <meshPhysicalMaterial color={palette.prussian} roughness={0.3} clearcoat={0.5} />
-        </mesh>
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <mesh key={i} position={[Math.cos(i * 2.4) * 0.07, 0.17 + (i % 3) * 0.03, Math.sin(i * 2.4) * 0.07]} castShadow>
-            <sphereGeometry args={[0.045, 12, 10]} />
-            <meshStandardMaterial color={BLOOM_COLORS[i % BLOOM_COLORS.length]} roughness={0.85} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* Floral arch */}
-      <mesh position={[0, 0.02, -0.72]} castShadow>
-        <torusGeometry args={[0.86, 0.022, 10, 64, Math.PI]} />
-        <meshStandardMaterial color={palette.sand} roughness={0.35} metalness={0.5} />
+      <Platform index={index} rx={2.5} rz={1.6} pedestal={0.55} />
+      <mesh geometry={geo.arch} material={mat.ivory} castShadow receiveShadow />
+      <mesh geometry={geo.drape} material={mat.sheer} />
+      {/* Candle ledge */}
+      <mesh position={[-0.35, 0.07, -0.8]} material={mat.plaster} castShadow receiveShadow>
+        <boxGeometry args={[3.5, 0.14, 0.32]} />
       </mesh>
-      {[-0.86, 0.86].map((x) => (
-        <mesh key={x} position={[x, -0.01, -0.72]}>
-          <cylinderGeometry args={[0.03, 0.03, 0.05, 12]} />
-          <meshStandardMaterial color={palette.sand} roughness={0.4} metalness={0.5} />
-        </mesh>
-      ))}
-      <instancedMesh ref={blooms} args={[undefined, undefined, arch.length]} castShadow>
-        <icosahedronGeometry args={[0.075, 1]} />
-        <meshStandardMaterial roughness={0.85} flatShading />
-      </instancedMesh>
 
-      {/* Festoon lights */}
-      {[-0.97, 0.97].map((x) => (
-        <mesh key={x} position={[x, 0.58, 0.38]} castShadow>
-          <cylinderGeometry args={[0.012, 0.016, 1.16, 8]} />
-          <meshStandardMaterial color={palette.prussian} roughness={0.5} />
+      <group position={[TABLE.x, 0, TABLE.z]} rotation-y={TABLE.yaw}>
+        {/* Dressed banquet table */}
+        <mesh position={[0, TABLE.h / 2, 0]} material={mat.cloth} castShadow receiveShadow>
+          <boxGeometry args={[TABLE.len, TABLE.h, TABLE.w]} />
         </mesh>
-      ))}
-      <instancedMesh ref={bulbs} args={[undefined, undefined, festoon.length]}>
-        <sphereGeometry args={[0.028, 10, 8]} />
-        <meshBasicMaterial ref={bulbMat} color={palette.ivory} toneMapped={false} />
-      </instancedMesh>
-
-      {/* Catering: three-tier cake on a side table */}
-      <group position={[0.92, 0, 0.12]}>
-        <mesh position={[0, 0.16, 0]} castShadow>
-          <cylinderGeometry args={[0.17, 0.17, 0.32, 32]} />
-          <meshStandardMaterial color={palette.sand} roughness={0.8} />
+        <mesh position={[0, TABLE.h + 0.008, 0]} material={mat.ivory} receiveShadow>
+          <boxGeometry args={[TABLE.len + 0.06, 0.016, TABLE.w + 0.06]} />
         </mesh>
-        {[0.11, 0.085, 0.06].map((r, i) => (
-          <mesh key={r} position={[0, 0.36 + i * 0.075, 0]} castShadow>
-            <cylinderGeometry args={[r, r, 0.075, 32]} />
-            <meshStandardMaterial color={i === 1 ? tones.coralSoft : palette.ivory} roughness={0.7} />
+        <instancedMesh ref={chairs} args={[geo.chair, mat.plaster, layout.chairItems.length]} castShadow />
+        <instancedMesh ref={candles} args={[undefined, mat.ivory, layout.candleItems.length]} castShadow>
+          <cylinderGeometry args={[0.018, 0.018, 0.16, 8]} />
+        </instancedMesh>
+        <instancedMesh ref={flames} args={[undefined, mat.flame, layout.flameItems.length]}>
+          <sphereGeometry args={[0.016, 8, 6]} />
+        </instancedMesh>
+        {/* Centrepiece stems */}
+        {layout.clusters.slice(0, 3).map((cl, i) => (
+          <mesh key={i} position={[cl.c[0], TABLE.h + 0.28, cl.c[2]]} material={mat.brass} castShadow>
+            <cylinderGeometry args={[0.012, 0.03, 0.56, 8]} />
           </mesh>
         ))}
+        {/* Tall floral stands */}
+        {layout.stands.map(([x, , z], i) => (
+          <mesh key={i} position={[x - TABLE.x, 0.55, z - TABLE.z]} material={mat.brass} castShadow>
+            <cylinderGeometry args={[0.02, 0.06, 1.1, 10]} />
+          </mesh>
+        ))}
+        <instancedMesh ref={blooms} args={[undefined, mat.bloom, layout.bloomItems.length]} castShadow>
+          <icosahedronGeometry args={[0.07, 1]} />
+        </instancedMesh>
       </group>
+      <Tree position={[2.05, 0, 0.6]} scale={0.8} seed={3} />
     </group>
   );
 }

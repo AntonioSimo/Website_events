@@ -125,14 +125,14 @@ src/
   three/
     scenes/               HeroScene.tsx (Canvas, lights, env, perf) · HeroComposition.tsx (layout + objects)
                           UniverseScene.tsx (section 02 canvas)
-    universe/             layout.ts (sector angles/heights) · UniverseComposition.tsx (fit, turntable, labels)
-                          Plinth · Core · WeddingWorld · ConcertWorld · ClubWorld · AgencyWorld · UniverseDecor
+    universe/             layout.ts (wide/tall layouts) · UniverseComposition.tsx (fit, drift, focus) · kit.ts (shared materials)
+                          parts.tsx (Platform, Tree) · WeddingWorld · ConcertWorld · ClubWorld · AgencyWorld · UniverseDecor
     choreography/         storyboard.ts (all 3D keyframes on the story axis)
     objects/              EventSheet · EventVenue · BookingCalendar · ManagementDashboard · Decor
-    materials/            createSheetMaterial.ts (PBR + shader injection) · universeMaterials.ts (LED wall, light beams, data flows)
+    materials/            createSheetMaterial.ts (PBR + shader injection) · universeMaterials.ts (stage haze screen, light beams)
     shaders/              eventSheet.glsl.ts
-    geometries/           roundedBox.ts
-    textures/             proceduralTextures.ts (all artwork drawn from tokens)
+    geometries/           roundedBox.ts · sculpt.ts (swept bands, truss, fluted columns, figures)
+    textures/             proceduralTextures.ts (all artwork drawn from tokens) · universeTextures.ts (marble, glows, exhibits)
 ```
 Folders `components/ui`, `animations/{typography,transitions,microInteractions}` and `public/{fonts,icons,textures}` are reserved for upcoming work.
 
@@ -173,16 +173,36 @@ Folders `components/ui`, `animations/{typography,transitions,microInteractions}`
 
 ### Section 02 — The Event Universe
 
-- **One installation**: a round Prussian plinth split into four raised wedges (heights differ → asymmetric skyline), a central "platform core" (column, three rotating rings, coral sphere) and four animated data-flow tubes from the core to each world.
-  - **Weddings & Venues** (front-left): dressed round table, 6 chairs, plates, centrepiece, floral arch, festoon lights, three-tier cake.
-  - **Concerts & Festivals** (back-left, highest): stage deck, truss, LED wall (shader), three moving light beams, speaker stacks, instanced crowd, floating ticket (same artwork as the hero).
-  - **Clubs & Nightlife** (front-right): 7×7 animated dancefloor, DJ booth, mirror ball, four lasers, rope entrance, floating wristband (hero artwork).
-  - **Agencies & Experiences** (back-right): modular pavilion with keynote screen, lectern, exhibition panels, catering counter with cloches, suspended cube installation.
-- **Autonomous life**: slow turntable oscillation (±0.34 rad), floating objects, beams, LED, floor program, rings. Worlds counter-rotate so each always shows its front.
-- **Scroll accompanies, never drives**: a plain `ScrollTrigger` reports progress (no pin, no scrub, no snap) → a few degrees of tilt and a small vertical drift.
-- **Sector labels** = real `<button>`s. In landscape they are projected next to their worlds every frame; hover/focus highlights that wedge's edge in coral and boosts its data flow; click/Enter turns the plinth to bring that world to the front for 8 s. In portrait they become a 2×2 list under the canvas (no text over 3D).
-- Real-time soft shadows only on the `high` tier; elsewhere the floating contact shadow. `low` tier: fewer instances, no beams/lasers, static floor.
-- Lazy: the chunk loads when the section is within 60% of a viewport; `frameloop="never"` off-screen; reduced motion → `demand` and a static pose.
+Built from the approved visual reference (panoramic installation, centred headline, four-column sector index). The reference image is **not** used as an asset — everything is real geometry, materials and lights.
+
+- **One installation, four worlds** on floating sculptural platforms (thick ivory slabs, recessed sand underside, fine rim that turns coral on focus):
+  - **Weddings & Venues**: monumental ivory arch (swept band), pleated sheer drapes, dressed banquet table, 14 chairs, candles with flicker, floral centrepieces and tall floral stands, sculptural tree.
+  - **Concerts & Festivals**: stage deck, arched lattice truss (procedural), haze screen (GLSL: coral burst + rays + LED grid), seven moving heads with volumetric beams, flown line arrays, instanced crowd (arms up/down) bouncing.
+  - **Clubs & Nightlife**: glass rotunda with pulsing neon crown rings, light bars, animated dancefloor, balcony with guests, mirror ball, DJ booth, rope entrance; a prussian wave sweeps behind it.
+  - **Agencies & Experiences**: deep prussian pavilion portal (extruded rounded frame), keynote screen, reception desk with host, freestanding exhibition panel, lounge, catering counter with cloches, gallery portal, trees.
+  - **Binding sculpture** (`UniverseDecor`): marble plinth (procedural veins) with fluted columns, prussian ribbon in the foreground, ivory discs, interlocked ivory rings, coral/prussian/ivory spheres.
+- **Two layouts** (`layout.ts`), chosen by the stage's aspect ratio: `wide` (≥ 1.25, left→right panorama as in the reference) and `tall` (two levels: concerts + clubs raised at the back, weddings + agencies in front) for phones and iPad portrait.
+- **Fit**: the composition's real bounds (each mesh's box, projected) are fitted into the DOM `.stage`; free-floating spheres/rings (`userData.noFit`) may drift past it, like in the reference.
+- **Autonomous life**: slow camera drift (yaw/pitch), platforms float out of phase, beams sweep, crowd bounces, neon breathes, dancefloor program, candles flicker, spheres and rings drift. Pointer parallax on `(pointer: fine)`.
+- **Scroll accompanies, never drives**: a plain `ScrollTrigger` reports progress (no pin, no scrub) → a breath of camera tilt.
+- **Sector index** = real `<button aria-pressed>`s. Hover/focus lifts that world and lights its rim coral; click glides the camera gently towards it for 8 s (click again to release).
+- Shadows: PCF soft shadows on `high`/`medium` tiers (2048/1024 map), soft contact shadow everywhere. `low` tier: no shadows, no beams, fewer instances, static crowd/floor.
+- Lazy: the chunk loads when the section is within 60% of a viewport; `frameloop="never"` off-screen; reduced motion → `demand` and a static pose. No WebGL → static CSS platforms with sector icons.
+
+### Section 03 — From Chaos to Control
+
+Built from the visual reference (dark chaotic world on the left, bright controlled world on the right, centred headline). Everything is real geometry; the reference image is not an asset.
+
+- **Typography in 3D** (`three/control/typeShards.ts`): the word is rasterised with the site font (Plus Jakarta Sans 800), its pixels split into Voronoi cells, each cell's outline traced, smoothed, simplified and extruded → **hundreds of real 3D fragments** (≈ 40 per letter; 22 on the `low` tier) merged into one geometry. Each fragment carries its own centroid, random seed and left→right order as vertex attributes.
+- **The transformation runs on the GPU** (`shardMaterial.ts`, `onBeforeCompile`): CHAOS cracks (fissures glow coral), its fragments lift, tumble and stream through a vortex while turning from prussian to coral; the CONTROL fragments fly in from the vortex and lock into the word letter by letter (ivory), then fuse into one solid word with a light sweep. Not a crossfade and not a mesh swap: every fragment travels in 3D.
+- **Story timing** lives in one paused GSAP timeline (`animations/control/controlStore.ts`, ≈ 9.5 s): crack → flight → environment brightens → assemble → lock. The timeline writes a plain store that the scene reads each frame (no React re-renders).
+- **Autonomous**: plays by itself each time the section is ≥ 35 % in view, holds the final state, rewinds (unseen) once the section has left the viewport. Scrolling is never read, blocked, pinned or snapped. An HTML **Replay the transformation** button restarts it.
+- **Worlds**: left (`ChaosWorld`) — smoke billboards, broken prussian steps, tumbling calendar / tickets / clock / laptop with illustrative procedural faces, dark debris, coral spheres; it slows down as control takes over. Right (`ControlWorld`) — tiered ivory plinth with a prussian band, coral steps, coral and prussian arches with fins, the unified platform panel (slides in), a coral confirmation badge (pops on lock), rising bars, sculptural tree. `Debris` = instanced vortex stream. Lighting moves from cold/dramatic to bright/warm with the story.
+- **Layouts** (`layout.ts`): `split` (stage aspect ≥ 1.5: desktop, laptop, iPad landscape, phone landscape) and `stack` (phones and iPad portrait: CHAOS storm above, CONTROL plinth below, fragments fall between them). The layout box is fitted into the DOM `.stage`; the 3D words shrink to fit their column (IT: CAOS → CONTROLLO, NL: CHAOS → CONTROLE).
+- **Text**: headline, supporting copy and replay label are real HTML above the canvas; the scene has a full `role="img"` description.
+- **Performance**: lazy chunk (within 80 % of a viewport), `frameloop="never"` off-screen, adaptive DPR (`PerformanceMonitor`), soft shadows only on `high`/`medium`, fewer fragments and debris on `low`.
+- **Reduced motion**: one static frame telling the story at once (CHAOS cracked and breaking away, fragments mid-stream, CONTROL solid), `frameloop="demand"`, no replay button. **No WebGL**: static CSS split (broken CHAOS on prussian / aligned CONTROL on ivory).
+- Dev-only QA hook: `window.__controlTimeline` (absent from production builds) to seek the sequence for screenshots.
 
 ## 15. Responsive design strategy
 
@@ -224,12 +244,13 @@ Targets: Chrome, Safari, Firefox (desktop), Safari iOS/iPadOS, Chrome Android. R
 ## 19. Current implementation status
 
 - **Hero:** approved (autoplay loop).
-- **Section 02 — The Event Universe:** implemented, pending review.
+- **Section 02 — The Event Universe:** rebuilt on the visual reference (2026-12-15), pending review.
+- **Section 03 — From Chaos to Control:** built on the visual reference (2026-12-15), pending review.
 - Nothing else.
 
 ## 20. Completed components
 
-Header (wordmark, language switcher, menu overlay placeholder) · Hero (headline, supporting copy, scroll indicator) · 7-stage 3D story on an automatic loop · reduced motion · WebGL fallback · design tokens · i18n EN/IT/NL · Section 02 (headline, subtitle, 3D installation of four sectors, accessible sector labels, static fallback).
+Header (wordmark, language switcher, menu overlay placeholder) · Hero (headline, supporting copy, scroll indicator) · 7-stage 3D story on an automatic loop · reduced motion · WebGL fallback · design tokens · i18n EN/IT/NL · Section 02 (headline, subtitle, 3D installation of four sectors, accessible sector labels, static fallback) · Section 03 (headline, supporting copy, CHAOS → CONTROL fragment transformation in 3D, replay button, reduced-motion still, static fallback).
 
 ## 21. Known issues
 
@@ -242,12 +263,13 @@ Header (wordmark, language switcher, menu overlay placeholder) · Hero (headline
 - R3F 9.8 logs a `THREE.Clock` deprecation warning with three 0.187 (harmless, upstream).
 - Fonts are provisional.
 - Section 02: IT/NL headline and sector copy are drafts awaiting approval. Sector descriptions describe event types, not product features.
-- Section 02: in landscape, a label of a world at the back can be partly covered by a front label for a moment while the plinth turns (it stays reachable via keyboard/Tab).
+- Section 02: trees are sculptural sand (the reference shows green foliage; green is excluded from the palette). Real-GPU frame rate of the section not yet measured (screenshots via SwiftShader).
+- Section 03: IT/NL copy and the 3D words (CAOS/CONTROLLO, CHAOS/CONTROLE) are drafts awaiting approval. Calendar, tickets, laptop screen and platform panel show abstract illustrative UI, not product screens. Trees are sculptural (no green). On very wide screens the outer props of both worlds bleed off the edges (as in the reference). Real-GPU frame rate not yet measured.
 - **WCAG 2.2.2 (Pause, Stop, Hide):** the 3D loop runs indefinitely; reduced-motion users get a stepped version, but there is no visible pause control yet. Decision pending (a discreet pause button would add a UI element to the approved layout).
 
 ## 22. Future roadmap
 
-1. Section 02 review → refinements.
+1. Section 02 and Section 03 review → refinements.
 2. Real-device QA (iPhone, iPad, Android) and Safari/Firefox.
 3. Remaining homepage sections (Ivory/Sand rhythm), products, contact (react-hook-form + zod), footer (Prussian).
 4. Page transitions, micro-interaction library, interactive product previews.

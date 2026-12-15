@@ -1,0 +1,203 @@
+/*
+ * SECTION 03 — FROM CHAOS TO CONTROL
+ *
+ *  LANDSCAPE (≥ 23:20):   LESS CHAOS.        centred, monumental (prussian)
+ *                         MORE CONTROL.      (coral)
+ *                         supporting copy
+ *                         [ dark world · CHAOS ⇢ vortex ⇢ CONTROL · bright world ]
+ *  PORTRAIT:              4-line headline · copy · stacked scene
+ *                         (CHAOS storm above, CONTROL plinth below)
+ *
+ * The canvas covers the whole section behind the text; `.stage` tells the
+ * scene where to draw. The replay control sits in the stage's corner.
+ */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  background: var(--brand-ivory);
+  padding: clamp(3.75rem, 10svh, 7rem) calc(var(--gutter) + var(--safe-right)) calc(var(--safe-bottom) + clamp(1.5rem, 4svh, 3rem))
+    calc(var(--gutter) + var(--safe-left));
+  overflow: clip;
+
+  --c-em: 0.615;
+  --c-col: calc(100vw - 2 * var(--gutter) - var(--safe-left) - var(--safe-right));
+  --c-size: min(calc(var(--c-col) / (var(--c-seg-chars) * var(--c-em))), 7.6svh, 5.8rem);
+}
+
+/* The dark world leaks into the page on the left; warm light pools on the right. */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(45% 55% at 0% 62%, color-mix(in oklab, var(--brand-prussian) 16%, transparent), transparent 72%),
+    radial-gradient(50% 50% at 100% 55%, color-mix(in oklab, var(--brand-coral) 8%, transparent), transparent 70%),
+    radial-gradient(60% 35% at 50% 80%, color-mix(in oklab, var(--brand-sand) 40%, transparent), transparent 72%);
+  pointer-events: none;
+}
+
+.canvasLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 1000ms var(--ease-brand);
+  pointer-events: none;
+}
+
+.canvasLayer[data-ready="true"] {
+  opacity: 1;
+}
+
+.intro {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.9rem, 2.4svh, 1.6rem);
+  text-align: center;
+}
+
+.headline {
+  margin: 0;
+  font-size: var(--c-size);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.hLine {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.24em;
+  color: var(--brand-prussian);
+}
+
+.hLine[data-tone="control"] {
+  color: var(--brand-coral);
+}
+
+.mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.04em 0.06em 0.08em;
+  margin: -0.04em -0.06em -0.08em;
+}
+
+.seg {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.supporting {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(0.98rem, 0.88rem + 0.45vw, 1.3rem);
+  line-height: 1.5;
+  color: var(--brand-prussian);
+  text-wrap: balance;
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  height: min(112vw, 62svh);
+  margin: clamp(0.75rem, 2.5svh, 1.75rem) calc(-1 * (var(--gutter) + var(--safe-right))) 0 calc(-1 * (var(--gutter) + var(--safe-left)));
+}
+
+.replay {
+  position: relative;
+  z-index: 2;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin-top: clamp(0.25rem, 1svh, 0.75rem);
+  padding: 0 1rem;
+  border: 1px solid var(--brand-line);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--brand-ivory) 82%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--brand-prussian);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    border-color 400ms var(--ease-brand),
+    background-color 400ms var(--ease-brand);
+}
+
+.replayIcon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--brand-coral);
+  transition: transform 600ms var(--ease-brand);
+}
+
+@media (hover: hover) {
+  .replay:hover {
+    border-color: var(--brand-coral);
+    background: var(--brand-ivory);
+  }
+
+  .replay:hover .replayIcon {
+    transform: rotate(-200deg);
+  }
+}
+
+/* ── LANDSCAPE ── */
+
+@media (min-aspect-ratio: 23/20) {
+  .section {
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + clamp(0.25rem, 2.5svh, 2rem));
+    /* One monumental line per sentence. */
+    --c-size: min(calc(var(--c-col) * 0.62 / (var(--c-line-chars) * var(--c-em))), 10.5svh, 7.6rem);
+  }
+
+  .intro {
+    gap: clamp(0.7rem, 2svh, 1.4rem);
+  }
+
+  .supporting {
+    max-width: 52ch;
+  }
+
+  .stage {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: clamp(16rem, 50svh, 64rem);
+  }
+
+  .replay {
+    position: absolute;
+    right: calc(var(--gutter) + var(--safe-right));
+    bottom: calc(var(--safe-bottom) + clamp(1rem, 3svh, 2rem));
+    margin: 0;
+  }
+}
+
+@media (min-aspect-ratio: 23/20) and (max-height: 520px) {
+  .section {
+    --c-size: min(calc(var(--c-col) * 0.5 / (var(--c-line-chars) * var(--c-em))), 10svh, 7rem);
+  }
+
+  .supporting {
+    font-size: 0.9rem;
+  }
+
+  .stage {
+    min-height: 76svh;
+  }
+}

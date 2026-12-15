@@ -13,15 +13,12 @@ export type UniverseStore = {
   pointer: { x: number; y: number };
   /** Sector highlighted by hover/focus (-1 none). */
   focus: number;
-  /** Sector the installation turns towards after a click (-1 none). */
+  /** Sector the camera glides towards after a click (-1 none). */
   target: number;
   /** performance.now() until which `target` is held. */
   targetUntil: number;
   reduced: boolean;
   lite: boolean;
-  /** Label elements anchored to the 3D (landscape layouts only). */
-  labels: (HTMLElement | null)[];
-  anchored: boolean;
   /** Ask a demand-rendered scene for a new frame. */
   invalidate: () => void;
 };
@@ -35,8 +32,6 @@ export function createUniverseStore(): UniverseStore {
     targetUntil: 0,
     reduced: false,
     lite: false,
-    labels: [],
-    anchored: false,
     invalidate: () => {},
   };
 }
@@ -55,14 +50,9 @@ export function focusSector(store: UniverseStore, index: number) {
   store.invalidate();
 }
 
-/** Turn the installation towards a sector for a few seconds, then resume idling. */
+/** Bring a sector's world closer for a few seconds, then return to the full panorama. */
 export function turnToSector(store: UniverseStore, index: number, holdMs = 8000) {
   store.target = index;
   store.targetUntil = performance.now() + holdMs;
-  store.invalidate();
-}
-
-export function setAnchored(store: UniverseStore, anchored: boolean) {
-  store.anchored = anchored;
   store.invalidate();
 }

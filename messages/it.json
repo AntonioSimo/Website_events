@@ -83,27 +83,47 @@
       ]
     },
     "subtitle": "Un'unica piattaforma. Attività diverse. Possibilità infinite.",
-    "sceneLabel": "Installazione 3D illustrativa: un'unica scultura circolare con quattro terrazze — una location per matrimoni con tavolo allestito e arco floreale, un palco per concerti con luci e un biglietto sospeso, il dancefloor di un club con consolle DJ, laser e braccialetto, e il padiglione di un'agenzia con pannelli espositivi, catering e un'installazione sospesa — tutte collegate dalla luce a un nucleo centrale che rappresenta la piattaforma.",
+    "sceneLabel": "Installazione 3D illustrativa: quattro mondi degli eventi su piattaforme scultoree sospese, fianco a fianco in un'unica scena — una location per matrimoni con arco avorio, tende leggere, tavolo imperiale a lume di candela e composizioni floreali; un palco per concerti con americana ad arco, fasci di luce, line array e pubblico; la rotonda in vetro di un club con anelli al neon, dancefloor e ingresso con cordone; e il padiglione di un'agenzia con schermo per keynote, reception, lounge e catering — uniti da un basamento in marmo, un nastro blu di Prussia, anelli avorio e sfere sospese.",
     "illustrative": "Immagine illustrativa — non è uno screenshot del prodotto",
     "sectorsLabel": "Settori degli eventi",
-    "showSector": "Mostra {name} nell'installazione 3D",
+    "showSector": "Avvicina {name} nell'installazione 3D",
     "sectors": {
       "weddings": {
         "name": "Matrimoni & Location",
-        "text": "Location, ricevimenti, eventi privati e catering."
+        "text": "Location, matrimoni ed eventi privati"
       },
       "concerts": {
         "name": "Concerti & Festival",
-        "text": "Palchi, spettacoli, biglietti e accessi."
+        "text": "Concerti, festival e spettacoli"
       },
       "clubs": {
         "name": "Club & Vita notturna",
-        "text": "Dancefloor, braccialetti e ingressi."
+        "text": "Club, discoteche ed eventi notturni"
       },
       "agencies": {
         "name": "Agenzie & Esperienze",
-        "text": "Eventi aziendali, installazioni ed esperienze gastronomiche."
+        "text": "Agenzie, eventi ed esperienze"
       }
     }
+  },
+  "Control": {
+    "headline": {
+      "line1": [
+        "MENO",
+        "CAOS."
+      ],
+      "line2": [
+        "PIÙ",
+        "CONTROLLO."
+      ]
+    },
+    "supporting": "La tua attività di eventi merita di più di strumenti scollegati e processi complicati. Riunisci tutto in un'unica, potente piattaforma.",
+    "words": {
+      "from": "CAOS",
+      "to": "CONTROLLO"
+    },
+    "sceneLabel": "Animazione 3D illustrativa: a sinistra un mondo scuro e tempestoso in cui calendario, biglietti, un orologio e un laptop si disperdono attorno alla parola incrinata CAOS; la parola si frantuma in centinaia di frammenti che attraversano un vortice fino al mondo luminoso a destra, dove ricompongono la parola solida CONTROLLO su un basamento avorio, accanto a un unico pannello ordinato della piattaforma, un badge di conferma e barre in crescita.",
+    "illustrative": "Immagine illustrativa — non è uno screenshot del prodotto",
+    "replay": "Rivedi la trasformazione"
   }
 }

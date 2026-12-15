@@ -1,13 +1,13 @@
 "use client";
 
+import { Disc3, Gem, Music, Sparkles } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { gsap, registerGsap, ScrollTrigger } from "@/animations/core/motion";
-import { createUniverseStore, focusSector, setAnchored, turnToSector } from "@/animations/universe/universeStore";
+import { createUniverseStore, focusSector, turnToSector } from "@/animations/universe/universeStore";
 import { SceneErrorBoundary } from "@/components/sections/Hero/SceneErrorBoundary";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { palette } from "@/lib/tokens";
 import { isWebGLAvailable } from "@/lib/webgl";
 import { SECTOR_KEYS } from "@/three/universe/layout";
 import styles from "./EventUniverse.module.css";
@@ -17,9 +17,7 @@ import { UniverseFallback } from "./UniverseFallback";
 const UniverseScene = dynamic(() => import("@/three/scenes/UniverseScene"), { ssr: false });
 
 type SceneState = "idle" | "loading" | "ready" | "unsupported";
-const LINE_COLORS = [palette.prussian, palette.coral];
-/** Labels float on the 3D only where there is room; short landscape screens (phones sideways) use the list. */
-const SPLIT_QUERY = "(min-aspect-ratio: 23/20) and (min-height: 521px)";
+const ICONS = { weddings: Gem, concerts: Music, clubs: Disc3, agencies: Sparkles } as const;
 
 export function UniverseExperience({ copy, style }: { copy: UniverseCopy; style?: CSSProperties }) {
   const rootRef = useRef<HTMLElement>(null);
@@ -28,20 +26,8 @@ export function UniverseExperience({ copy, style }: { copy: UniverseCopy; style?
   const [scene, setScene] = useState<SceneState>("idle");
   const [near, setNear] = useState(false);
   const [active, setActive] = useState(false);
-  const [split, setSplit] = useState(false);
+  const [current, setCurrent] = useState(-1);
   const reduced = useReducedMotion();
-  const anchored = split && scene === "ready";
-
-  useEffect(() => setAnchored(store, anchored), [store, anchored]);
-
-  // Layout mode (labels anchored to 3D only in landscape compositions).
-  useEffect(() => {
-    const m = window.matchMedia(SPLIT_QUERY);
-    const on = () => setSplit(m.matches);
-    on();
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
 
   // Lazy: load the 3D when the section approaches; render only while visible.
   useEffect(() => {
@@ -63,7 +49,7 @@ export function UniverseExperience({ copy, style }: { copy: UniverseCopy; style?
     setScene(isWebGLAvailable() ? "loading" : "unsupported");
   }, [near, scene]);
 
-  // Scroll only *accompanies* the scene (subtle elevation); it never drives it.
+  // Scroll only *accompanies* the scene (a breath of camera tilt); it never drives it.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -93,7 +79,7 @@ export function UniverseExperience({ copy, style }: { copy: UniverseCopy; style?
         if (!e.isIntersecting) return;
         io.disconnect();
         gsap.to(segs, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.08 });
-        gsap.to(soft, { autoAlpha: 1, y: 0, duration: 0.9, ease: "expo.out", stagger: 0.1, delay: 0.25 });
+        gsap.to(soft, { autoAlpha: 1, y: 0, duration: 0.9, ease: "expo.out", stagger: 0.08, delay: 0.25 });
       },
       { threshold: 0.2 },
     );
@@ -114,12 +100,22 @@ export function UniverseExperience({ copy, style }: { copy: UniverseCopy; style?
     return () => window.removeEventListener("pointermove", onMove);
   }, [store]);
 
+  // The pressed state follows the 3D focus hold, then releases.
+  useEffect(() => {
+    if (current < 0) return;
+    const id = window.setTimeout(() => setCurrent(-1), Math.max(0, store.targetUntil - performance.now()));
+    return () => window.clearTimeout(id);
+  }, [current, store]);
+
   const onReady = useCallback(() => setScene("ready"), []);
   const onError = useCallback(() => setScene("unsupported"), []);
   const interactive = scene === "ready";
 
-  const focus = (i: number) => focusSector(store, i);
-  const turnTo = (i: number) => turnToSector(store, i);
+  const select = (i: number) => {
+    const next = current === i ? -1 : i;
+    turnToSector(store, next, next < 0 ? 0 : 8000);
+    setCurrent(next);
+  };
 
   return (
     <section ref={rootRef} className={styles.section} aria-labelledby="universe-title" style={style}>
@@ -131,15 +127,15 @@ export function UniverseExperience({ copy, style }: { copy: UniverseCopy; style?
         )}
       </div>
 
-      <div className={styles.intro}>
+      <header className={styles.intro}>
         <p className={styles.eyebrow} data-u-soft>
-          <span className={styles.eyebrowIndex}>02</span>
           <span className={styles.eyebrowRule} aria-hidden="true" />
           <span>{copy.eyebrow}</span>
+          <span className={styles.eyebrowRule} aria-hidden="true" />
         </p>
         <h2 id="universe-title" className={styles.headline}>
           {copy.headline.map((line, i) => (
-            <span key={i} className={styles.hLine} style={{ color: LINE_COLORS[i] }}>
+            <span key={i} className={styles.hLine}>
               {line.map((s, j) => (
                 <span key={j} className={styles.mask}>
                   <span data-u-seg className={styles.seg}>
@@ -153,34 +149,36 @@ export function UniverseExperience({ copy, style }: { copy: UniverseCopy; style?
         <p className={styles.subtitle} data-u-soft>
           {copy.subtitle}
         </p>
-      </div>
+      </header>
 
       <div ref={stageRef} className={styles.stage} role="img" aria-label={`${copy.sceneLabel} ${copy.illustrative}.`}>
         <UniverseFallback hidden={scene === "ready"} />
       </div>
 
-      <ul className={styles.sectors} aria-label={copy.sectorsLabel} data-anchored={anchored}>
+      <ul className={styles.sectors} aria-label={copy.sectorsLabel}>
         {SECTOR_KEYS.map((k, i) => {
           const s = copy.sectors[k];
+          const Icon = ICONS[k];
           const content = (
             <>
-              <span className={styles.sectorIndex}>{String(i + 1).padStart(2, "0")}</span>
+              <Icon className={styles.sectorIcon} strokeWidth={1.5} aria-hidden="true" />
               <span className={styles.sectorName}>{s.name}</span>
               <span className={styles.sectorText}>{s.text}</span>
             </>
           );
           return (
-            <li key={k} className={styles.sector} ref={(el) => void (store.labels[i] = el)}>
+            <li key={k} className={styles.sector} data-u-soft>
               {interactive ? (
                 <button
                   type="button"
                   className={styles.sectorButton}
-                  aria-label={`${s.name} — ${s.text} ${s.action}`}
-                  onPointerEnter={() => focus(i)}
-                  onPointerLeave={() => focus(-1)}
-                  onFocus={() => focus(i)}
-                  onBlur={() => focus(-1)}
-                  onClick={() => turnTo(i)}
+                  aria-pressed={current === i}
+                  aria-label={`${s.name} — ${s.text}. ${s.action}`}
+                  onPointerEnter={() => focusSector(store, i)}
+                  onPointerLeave={() => focusSector(store, -1)}
+                  onFocus={() => focusSector(store, i)}
+                  onBlur={() => focusSector(store, -1)}
+                  onClick={() => select(i)}
                 >
                   {content}
                 </button>
@@ -196,3 +194,4 @@ export function UniverseExperience({ copy, style }: { copy: UniverseCopy; style?
     </section>
   );
 }
+
